@@ -293,4 +293,3 @@ const _ir5=itaskRule;itaskRule=function(d){const r=_ir5(d),cs=d.units.filter(u=>
  if(cs.length>=2){const cb=[];cs.forEach(a=>cs.forEach(b=>{if(a===b)return;const c=a.when.combo.find(x=>x[0]===cshort(b));if(c&&cb.length<3)cb.push(cshort(a)+' עם '+cshort(b)+': '+c[1])}));
   if(cb.length&&d.mode!=='exp')r.shared='דרכים אפשריות לשלב בין הטכניקות שבחרת. '+cb.join(' ')+' אלה הצעות, ואפשר לשלב גם אחרת.'}
  return r};
-render();initCloud();initAI();
