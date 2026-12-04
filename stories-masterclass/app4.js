@@ -26,8 +26,8 @@ vLesson=function(id){let h=_vLesson3(id);if(!LMAP[id])return h;const k=h.indexOf
  return h.slice(0,i)+`<div class="card flat" style="margin-top:14px"><div class="row"><label for="ls-${id}" style="margin:0">סטטוס השיעור</label>${statSel(id).replace('<select','<select id="ls-'+id+'"')}<a class="btn sm ghost" href="#learn">למרכז הלמידה</a></div><p class="hint">לימוד ויישום הם שני מסלולים נפרדים. אפשר להמשיך לשיעור הבא בלי לבצע את המשימה שבשלב 9: סמני "ממתין ליישום בחשבון", והיא תחכה בבנק המשימות, שם אפשר לאחד אותה עם משימות של שיעורים אחרים.</p></div>`+h.slice(i)};
 
 /* ---------- units: lessons and mechanisms as carriers of principles ---------- */
-const unit=id=>{if(id.startsWith('mech:')){const m=MECHMAP[id.slice(5)];return m?{id,name:'מנגנון: '+m.name,pr:[strip(m.one)]}:null}const l=LMAP[id];return l?{id,name:l.n+' '+l.title,pr:l.summary.slice(0,3).map(strip)}:null};
-const learnedUnits=()=>LESSONS.filter(l=>lstat(l.id)>=1).map(l=>l.id).concat(MECHS.filter(m=>ms(m.id).done).map(m=>'mech:'+m.id));
+let unit=id=>{if(id.startsWith('mech:')){const m=MECHMAP[id.slice(5)];return m?{id,name:'מנגנון: '+m.name,pr:[strip(m.one)]}:null}const l=LMAP[id];return l?{id,name:l.n+' '+l.title,pr:l.summary.slice(0,3).map(strip)}:null};
+let learnedUnits=()=>LESSONS.filter(l=>lstat(l.id)>=1).map(l=>l.id).concat(MECHS.filter(m=>ms(m.id).done).map(m=>'mech:'+m.id));
 const learnedN=()=>LESSONS.filter(l=>lstat(l.id)>=1).length;
 async function aj(prompt,box,imgs){if(!sampleFn){if(box)box.innerHTML='<p class="hint">המנטור אינו זמין בתצוגה הזו. פתחי את הדף בתוך Claude.</p>';return null}
  if(box)box.innerHTML='<div class="ai-run"><span>המנטור עובד על זה. זה עשוי לקחת עד דקה.</span></div>';
@@ -80,7 +80,7 @@ function goalGuess(t){const m=[[/ליווי|מנטור|אישי/,'coach'],[/פנ
 
 /* ---------- integrative task generator ---------- */
 function itaskRule(d){const us=d.units.map(unit).filter(Boolean),ths=THEMES.filter(t=>d.units.filter(u=>t.ids.includes(u)).length>=2),exp=d.mode==='exp',v=exp&&unit(d.varUnit||d.units[0]);
- return{title:IFORMS.find(f=>f[0]===d.form)[1]+': '+us.map(u=>u.name.split(' ')[0]==='מנגנון:'?u.name.slice(8):u.name.split(' ')[0]).join(' + '),
+ return{title:IFORMS.find(f=>f[0]===d.form)[1]+': '+us.map(u=>/^(מנגנון|טכניקה): /.test(u.name)?u.name.slice(u.name.indexOf(':')+2):u.name.split(' ')[0]).join(' + '),
   shared:ths.length?ths.map(t=>t.thread.split('. ')[0]+'.').join(' '):'השיעורים שבחרת אינם שייכים לאותו אשכול נושא. חפשי בעצמך מה מחבר ביניהם לפני שאת מתחילה, וכתבי זאת בהגשה.',
   tension:ths[0]?ths[0].tension:'',brief:exp?`ניסוי מבוקר: המשתנה היחיד שמשתנה נגזר מ"${v.name}". כל השאר נשאר קבוע בין שתי הגרסאות.`:'תרגול אינטגרטיבי: משימה אחת שבה כל עיקרון מקבל מקום מוגדר. היא אינה בודקת את ההשפעה של אף אחד מהם בנפרד.',
   steps:IFSTEPS[d.form],per:us.map(u=>({unit:u.id,how:u.pr[0]})),measure:exp?'מדד אחד שנקבע מראש, באותה נקודת זמן לשתי הגרסאות.':'תעדי את הרצפים ביומן הביצועים. המדדים מתארים את התוצאה הכוללת בלבד.',

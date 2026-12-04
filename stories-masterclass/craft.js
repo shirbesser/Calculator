@@ -97,8 +97,6 @@ const CRAFT=[{id:'t1',n:1,title:'יתרון הידע: לתת לצופה לדעת
   checks:['האם ההפקדה היא עובדה קונקרטית, או רמז? נסי להחליף אותה בשלוש נקודות.','האם פריים 2 מעניין רק בגלל פריים 1? אם הוא מעניין גם לבדו, חסרה בו אי ידיעה.','האם התגובה של הגיבורה נשארה פתוחה עד פריים 3?','האם הצופה בעד הגיבורה?']},
  natural:['בפעם הבאה שאת שולחת משהו ללקוחה, ועוד לפני שהיא פותחת: צלמי את הרגע, וספרי לצופות מה יש בפנים.','לפני פגישה שאת יודעת עליה משהו שהצד השני עוד לא יודע: מספר טוב, רעיון, החלטה.','תמונה ישנה שלך, מרגע שאת יודעת היום איך הוא נגמר.','מדור קיים של טיפים: קחי טיפ אחד, ובמקום להסביר אותו, הראי מישהי רגע לפני הטעות.','אצל לקוחות שאת מנהלת: כל משלוח, מסירה או חשיפה של תוצר הם רגע של יתרון ידע שמחכה לצילום.'],
  take:'אפשר לעניין בלי להסתיר. כשנותנים לצופה את העובדה ומסתירים אותה מהגיבורה, כל פריים בדרך נטען במשמעות, והצופה נשארת בשביל רגע הגילוי ולא בשביל המידע.'}];
-const CRAFT_NEXT=['הפריים החסר: לדלג על שלב ולתת לצופה להשלים אותו','ספירה לאחור בלי שעון: דדליין שנובע מהסיפור','ההתנגדות כפתיחה: להתחיל ממה שהצופה חושבת נגדך','הפרט האחד: איך פרט קטן ומוזר מחליף פסקה של תיאור','שני קולות: דיאלוג כתוב כמנוע של רצף','הוכחה הפוכה: להראות את מה שלא עבד כדי שיאמינו למה שעבד','הזמנה שקטה: הנעה לפעולה שנשמעת כמו המשך של משפט','הגרסה הגרועה: להציג בכוונה את הפתרון הלא נכון קודם','המדור כסדרה: איך בונים פרק שמחכים לו','מחיר בתוך סיפור: לומר מספר בלי לעצור את הרצף'];
-
 const CRAFT_MENTOR=`את מורה לאומנות הסטורי. את נותנת משוב על תרגיל כתיבה קצר, ועל המיומנות הנלמדת בלבד. כתבי בעברית, בלשון נקבה, בלי אימוג'ים ובלי מקף ארוך.
 כללים מחייבים:
 - אל תתייחסי למיצוב העסקי שלה, לסוכנות, לקהל היעד, למטרות עסקיות, לנתונים או להנעה לפעולה, אלא אם הם חלק מהמיומנות הנלמדת.
@@ -106,47 +104,71 @@ const CRAFT_MENTOR=`את מורה לאומנות הסטורי. את נותנת �
 - אל תתני ציון. היי ישירה וביקורתית, בלי מחמאות ריקות.
 - התרחיש יכול להיות בדוי. אל תבקשי נתונים ואל תעירי על כך.
 - עד 170 מילים.`;
-async function craftAsk(prompt,box){if(!sampleFn){box.innerHTML='<p class="hint">המנטור אינו זמין בתצוגה הזו. השתמשי בבדיקה העצמית ובגרסאות לדוגמה שלמטה.</p>';return null}
- const ctl=new AbortController();box.innerHTML='<div class="ai-run"><span>קוראת את שלושת הפריימים...</span><button class="btn sm ghost" type="button">עצירה</button></div><div class="ai-txt"></div>';const txt=box.lastChild;box.querySelector('button').onclick=()=>ctl.abort();
- try{const r=await sampleFn(CRAFT_MENTOR+'\n\n'+prompt,{signal:ctl.signal,cache:false,onText:({text})=>{txt.textContent=text}});const c=clean(r.text);box.innerHTML='<div class="ai-txt">'+md(c)+'</div>';return c}catch(e){box.innerHTML='<p class="hint">'+esc(errCopy(e))+'</p>';return null}}
+const CRAFT_FIT=`את מורה לטכניקות של סטורי, מכירה והנעה לפעולה. היא מתארת מה קורה אצלה, בחיים או בעסק, ואת עוזרת לה לזהות אם הטכניקה שלמדה עכשיו מתאימה למצב. כתבי בעברית, בלשון נקבה, בלי אימוג'ים ובלי מקף ארוך.
+כללים מחייבים:
+- אל תאלצי את הטכניקה על המצב. אם היא לא מתאימה, אמרי זאת במשפט הראשון, והציעי טכניקה אחרת מהרשימה שתקבלי, או גישה פשוטה וישירה אם אף אחת לא מתאימה.
+- אל תבטיחי תוצאות. טכניקה היא כלי, לא ערובה.
+- אל תמציאי פרטים על החיים או העסק שלה. השתמשי רק במה שכתבה.
+- אל תבקשי ממנה לכתוב ולהגיש שוב.
+- עד 190 מילים.`;
+async function craftAsk(prompt,box,pre,wait){if(!sampleFn){box.innerHTML='<p class="hint">המנטור אינו זמין בתצוגה הזו. השתמשי בבדיקה העצמית שלמטה.</p>';return null}
+ const ctl=new AbortController();box.innerHTML='<div class="ai-run"><span>'+(wait||'קוראת את שלושת הפריימים...')+'</span><button class="btn sm ghost" type="button">עצירה</button></div><div class="ai-txt"></div>';const txt=box.lastChild;box.querySelector('button').onclick=()=>ctl.abort();
+ try{const r=await sampleFn((pre||CRAFT_MENTOR)+'\n\n'+prompt,{signal:ctl.signal,cache:false,onText:({text})=>{txt.textContent=text}});const c=clean(r.text);box.innerHTML='<div class="ai-txt">'+md(c)+'</div>';return c}catch(e){box.innerHTML='<p class="hint">'+esc(errCopy(e))+'</p>';return null}}
 
 const _migrate4=migrate;migrate=function(){_migrate4();S.craft=S.craft||{}};
 const cst=id=>S.craft[id]=S.craft[id]||{};
-function vCraftLesson(id){const t=CRAFT.find(x=>x.id===id);if(!t)return vCraft();const st=cst(id),base='craft.'+id,d=t.drill,pick=st.pick==null?-1:+st.pick,wrote=[0,1,2].every(k=>(st['a'+k]||'').trim().length>=15);
+const CSHORT={t1:'יתרון הידע',t2:'כמעט',t3:'רצון לפני מוצר',t4:'ההודעה הראשונה'};
+const cshort=t=>CSHORT[t.id]||t.title.split(':')[0];
+function vCraftLesson(id){const t=CRAFT.find(x=>x.id===id);if(!t)return vCraft();const st=cst(id),base='craft.'+id,d=t.drill,w=t.when,pick=st.pick==null?-1:+st.pick,wrote=[0,1,2].every(k=>(st['a'+k]||'').trim().length>=15),life=(st.life||'').trim().length>=30;
  const step=(n,h,b)=>`<section class="step"><div class="n">${String(n).padStart(2,'0')}</div><h3>${h}</h3>${b}</section>`;
- return`<article><div class="eyebrow">אמנות הסטורי · טכניקה ${t.n} · שיעור לדוגמה בגישה החדשה</div><h1>${esc(t.title)}</h1><p class="lede">${t.lede}</p>
+ const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ const others=CRAFT.filter(x=>x.id!==id);
+ return`<article><div class="eyebrow"><a href="#craft">${TRK[t.trk]}</a> · טכניקה ${t.n}</div><h1>${esc(t.title)}</h1><p class="lede">${t.lede}</p>
  ${step(1,'הטכניקה',t.tech)}
- ${step(2,'המנגנון הפסיכולוגי',t.mech+`<details><summary>מה מבוסס ומה השערה</summary><div style="margin-top:10px">${t.ev.map(r=>ev(r[0],r[1],r[2])).join('')}</div></details>`)}
- ${step(3,t.ex.length+' דוגמאות, פריים אחר פריים',`<p class="hint">כל הדוגמאות נכתבו לצורך השיעור. הן אינן סטוריז של יוצרות או עסקים אמיתיים, והמספרים בהן בדויים. מתחת לכל פריים: מה הוא עושה ולמה הוא מנוסח כך.</p>`+t.ex.map((x,i)=>`<div class="card" style="margin-bottom:16px"><div class="eyebrow">דוגמה ${i+1}</div><h4 style="margin-top:4px">${esc(x.t)}</h4><p>${x.ctx}</p>${playerSlot(x.frames)}<div class="ev" style="margin-top:12px"><p>${x.note}</p></div></div>`).join('')
-  +`<div class="card"><h4 style="margin-top:0">אותו סיפור, שתי דרכים</h4><div class="duo"><div><h4>פער סקרנות ריק</h4>${playerSlot(t.cmp.weak.frames)}<p style="margin-top:12px">${t.cmp.weak.note}</p></div><div><h4>יתרון ידע</h4>${playerSlot(t.cmp.strong.frames)}<p style="margin-top:12px">${t.cmp.strong.note}</p></div></div></div>
+ ${step(2,'המנגנון הפסיכולוגי',t.mech+`<div class="ev"><p><strong>מנגנון מוכר אינו הוכחה שהטכניקה עובדת.</strong> המחקרים שלמטה בדקו עקרונות כלליים, רובם לא בסטוריז. הטכניקה עצמה היא פרקטיקה מקצועית, והיא תעבוד בחלק מהמצבים ולא באחרים.</p></div><details><summary>מה מבוסס ומה השערה</summary><div style="margin-top:10px">${t.ev.map(r=>ev(r[0],r[1],r[2])).join('')}</div></details>`)}
+ ${step(3,t.ex.length+' דוגמאות, פריים אחר פריים',`<p class="hint">כל הדוגמאות נכתבו לצורך השיעור. הן אינן סטוריז של יוצרות או עסקים אמיתיים, והמספרים בהן בדויים. מתחת לכל פריים: מה הוא עושה ולמה הוא מנוסח כך.</p>`+t.ex.map((x,i)=>`<div class="card" style="margin-bottom:16px"><div class="eyebrow">דוגמה בדויה ${i+1}</div><h4 style="margin-top:4px">${esc(x.t)}</h4><p>${x.ctx}</p>${playerSlot(x.frames)}<div class="ev" style="margin-top:12px"><p>${x.note}</p></div></div>`).join('')
+  +`<div class="card"><h4 style="margin-top:0">אותו חומר, שתי דרכים</h4><div class="duo"><div><h4>${t.cmp.weak.h}</h4>${playerSlot(t.cmp.weak.frames)}<p style="margin-top:12px">${t.cmp.weak.note}</p></div><div><h4>${t.cmp.strong.h}</h4>${playerSlot(t.cmp.strong.frames)}<p style="margin-top:12px">${t.cmp.strong.note}</p></div></div></div>
   <div class="card" style="margin-top:16px"><h4 style="margin-top:0">${t.copy.t}</h4><p>${t.copy.p}</p>${t.copy.rows.map((r,i)=>`<div class="ev"><p><strong>${i+1}. ${r[0]}</strong></p><p>${r[1]}</p></div>`).join('')}</div>
-  <div class="card" style="margin-top:16px"><h4 style="margin-top:0">חמש דרכים שבהן הטכניקה נכשלת</h4>${t.fails.map(f=>`<p><strong>${f[0]}</strong> ${f[1]}</p>`).join('')}</div>`)}
- ${step(4,'שלושה סוגי עסק, אותה טכניקה',`<div class="scroll"><table><tr><th></th><th>מי לא יודעת</th><th>מה מפקידים אצל הצופה</th><th>רגע הגילוי</th><th>לאן זה מוביל</th></tr>${t.three.map(r=>`<tr>${r.map((c,i)=>`<td style="white-space:normal;min-width:${i?150:90}px">${i?c:'<strong>'+c+'</strong>'}</td>`).join('')}</tr>`).join('')}</table></div><p class="hint">דוגמאות 1, 2 ו-3 למעלה הן יישום מלא של שלוש השורות.</p>`)}
- ${step(5,'תרגיל קצר: שלושה פריימים',`<p>${d.intro}</p><div class="chips">${d.scen.map((s,i)=>`<button type="button" class="chip${pick===i?' on':''}" data-act="cr-pick" data-id="${id}" data-i="${i}">${s.t}</button>`).join('')}<button type="button" class="chip${pick===9?' on':''}" data-act="cr-pick" data-id="${id}" data-i="9">מצב משלי</button></div>
+  <div class="card" style="margin-top:16px"><h4 style="margin-top:0">איך הטכניקה נכשלת</h4>${t.fails.map(f=>`<p><strong>${f[0]}</strong> ${f[1]}</p>`).join('')}</div>`)}
+ ${step(4,'שלושה סוגי עסק, אותה טכניקה',`<div class="scroll"><table><tr><th></th>${t.threeH.map(h=>`<th>${h}</th>`).join('')}</tr>${t.three.map(r=>`<tr>${r.map((c,i)=>`<td style="white-space:normal;min-width:${i?150:90}px">${i?c:'<strong>'+c+'</strong>'}</td>`).join('')}</tr>`).join('')}</table></div><p class="hint">${t.threeNote}</p>`)}
+ ${step(5,'מתי כן, מתי לא, ועם מה משלבים',`<div class="duo"><div class="card flat"><h4 style="margin-top:0">מתי להשתמש</h4>${ul(w.use)}</div><div class="card flat"><h4 style="margin-top:0">מתי היא לא מתאימה</h4>${ul(w.not)}</div></div>
+  <div class="card flat" style="margin-top:16px"><h4 style="margin-top:0">איך מזהים הזדמנות</h4><p>אלה הרגעים שבהם כדאי לעצור ולחשוב על הטכניקה:</p>${ul(w.spot)}</div>
+  <div class="card flat" style="margin-top:16px"><h4 style="margin-top:0">שילוב עם טכניקות אחרות</h4>${w.combo.map(c=>{const o=CRAFT.find(x=>cshort(x)===c[0]);return`<p><strong>${o?`<a href="#craft-${o.id}">${c[0]}</a>`:c[0]}.</strong> ${c[1]}</p>`}).join('')}</div>`)}
+ ${step(6,'תרגיל קצר: שלושה פריימים',`<p>${d.intro}</p><div class="chips">${d.scen.map((s,i)=>`<button type="button" class="chip${pick===i?' on':''}" data-act="cr-pick" data-id="${id}" data-i="${i}">${s.t}</button>`).join('')}<button type="button" class="chip${pick===9?' on':''}" data-act="cr-pick" data-id="${id}" data-i="9">מצב משלי</button></div>
   ${pick>=0&&pick<9?`<div class="ev" style="margin-top:10px"><p>${d.scen[pick].raw}</p></div>`:pick===9?`<div class="field" style="margin-top:10px"><label for="cr-own">המצב, במשפט או שניים. אפשר להמציא</label><textarea id="cr-own" data-bind="${base}.own" style="min-height:60px">${esc(st.own||'')}</textarea></div>`:''}
   ${pick>=0?d.fields.map((f,k)=>`<div class="field"><label for="cr-a${k}">${k+1}. ${f}</label><textarea id="cr-a${k}" data-bind="${base}.a${k}" data-rerender="15" style="min-height:64px">${esc(st['a'+k]||'')}</textarea></div>`).join(''):''}`)}
- ${step(6,'משוב על המיומנות בלבד',pick<0?'<p class="hint">בחרי מצב וכתבי את שלושת הפריימים בשלב 5.</p>':`<p>המשוב עוסק בשלושה דברים בלבד: האם ההפקדה היא עובדה, האם הגיבורה פועלת בלי הידע, והאם רגע הגילוי נשאר פתוח. הוא לא עוסק במיצוב, בקהל או במכירה, והוא לא מבקש שכתוב.</p>
+ ${step(7,'משוב על המיומנות בלבד',pick<0?'<p class="hint">בחרי מצב וכתבי את שלושת הפריימים בשלב 6.</p>':`<p>${d.fbIntro} הוא לא עוסק במיצוב, בקהל או בעסק שלך, והוא לא מבקש שכתוב.</p>
   <button class="btn acc needs-ai" type="button" data-act="cr-fb" data-id="${id}" ${wrote?'':'disabled'}>משוב על שלושת הפריימים</button><div class="ai" id="cr-out">${st.fb?'<div class="ai-txt">'+md(st.fb)+'</div>':''}</div>
   <details ${wrote?'':'style="opacity:.55"'}><summary>בדיקה עצמית${pick<9?' וגרסה לדוגמה':''}</summary><div style="margin-top:10px"><ol>${d.checks.map(c=>`<li>${c}</li>`).join('')}</ol>${pick<9&&wrote?`<h4>גרסה אחת אפשרית למצב שבחרת</h4>${d.scen[pick].model.map((m,k)=>`<p><strong>${k+1}.</strong> ${m}</p>`).join('')}<p class="hint">זו גרסה אחת מתוך רבות, לא תשובה נכונה. השווי את המבנה, לא את המילים.</p>`:pick<9?'<p class="hint">הגרסה לדוגמה תיפתח אחרי שתכתבי את שלושת הפריימים.</p>':''}</div></details>`)}
- ${step(7,'איך זה נכנס לסטורי שלך באופן טבעי',`<p>אין כאן משימה ואין מה לדווח. אלה רגעים שכבר קורים אצלך, ושבהם הטכניקה מתבקשת:</p><ul>${t.natural.map(n=>`<li>${n}</li>`).join('')}</ul>
-  <div class="card key"><p><strong>מה לקחת מכאן:</strong> ${t.take}</p><div class="row"><button class="btn sm ghost" type="button" data-act="cr-note" data-id="${id}">שמירה למחברת</button><button class="btn sm" type="button" data-act="cr-done" data-id="${id}">${st.done?'סומן כנלמד':'סימון כנלמד'}</button></div></div>
-  <div class="card" style="margin-top:16px"><h4 style="margin-top:0">זו רמת הלמידה שחיפשת?</h4><p>זה שיעור אחד לדוגמה. לפני שאני כותבת את שאר המסלול בגישה הזו, כדאי שתגידי מה לשנות: יותר או פחות דוגמאות, עומק המנגנון, אורך התרגיל, סוגי העסקים.</p>
-  <details><summary>טכניקות שאני מציעה להמשך המסלול. עוד לא נכתבו</summary><ol style="margin-top:10px">${CRAFT_NEXT.map(n=>`<li>${n}</li>`).join('')}</ol><p class="hint">זו הצעה לסדר ולנושאים, לא תוכן. כל אחת תיכתב כשיעור מלא באותו מבנה רק אחרי שתאשרי את הגישה.</p></details></div>`)}
+ ${step(8,'איך זה נכנס לסטורי שלך באופן טבעי',`<p>אין כאן משימה ואין מה לדווח. אלה רגעים שכבר קורים אצלך, ושבהם הטכניקה מתבקשת:</p>${ul(t.natural)}`)}
+ ${step(9,'יישום אישי: האם זה מתאים למה שקורה אצלך עכשיו',`<p>תארי בכמה משפטים מה קורה אצלך בימים האלה, בחיים או בעסק. לא צריך לחפש משהו מיוחד: גם שבוע רגיל הוא חומר. המנטור יגיד אם הטכניקה הזו מתאימה למצב, איפה בדיוק ההזדמנות, ואם לא, איזו טכניקה מתאימה יותר.</p>
+  <div class="field"><label for="cr-life">מה קורה אצלי עכשיו</label><textarea id="cr-life" data-bind="${base}.life" data-rerender="30" style="min-height:90px">${esc(st.life||'')}</textarea></div>
+  <button class="btn acc needs-ai" type="button" data-act="cr-fit" data-id="${id}" ${life?'':'disabled'}>האם הטכניקה מתאימה למצב שלי?</button><div class="ai" id="cr-fit-out">${st.fit?'<div class="ai-txt">'+md(st.fit)+'</div>':''}</div>
+  <details><summary>בדיקה עצמית, בלי מנטור</summary><div style="margin-top:10px"><p><strong>הטכניקה מתאימה אם אחד מאלה נכון למה שתיארת:</strong></p>${ul(w.spot.concat(w.use))}<p><strong>היא לא מתאימה אם:</strong></p>${ul(w.not)}${others.length?`<p><strong>אם היא לא מתאימה, בדקי את אלה:</strong></p><ul>${others.map(o=>`<li><a href="#craft-${o.id}">${cshort(o)}</a> (${TRK[o.trk]}): ${o.when.use[0]}</li>`).join('')}</ul><p class="hint">ולפעמים אף טכניקה לא מתאימה, והדבר הנכון הוא לומר את הדבר ישירות.</p>`:''}</div></details>
+  <div class="card key" style="margin-top:16px"><p><strong>מה לקחת מכאן:</strong> ${t.take}</p><div class="row"><button class="btn sm ghost" type="button" data-act="cr-note" data-id="${id}">שמירה למחברת</button><button class="btn sm" type="button" data-act="cr-done" data-id="${id}">${st.done?'סומן כנלמד':'סימון כנלמד'}</button><a class="btn sm ghost" href="#craft">לכל הטכניקות</a></div></div>`)}
  </article>`}
-function vCraft(){return`<div class="stack"><div><div class="eyebrow">מסלול מעשי</div><h1>אמנות הסטורי</h1><p class="lede">טכניקה אחת בכל שיעור: מה עושים, למה זה עובד, איך זה נראה בשישה רצפים שונים, ותרגיל של שלושה פריימים. בלי אבחון עסקי ובלי מחקר מקדים.</p></div>
- ${CRAFT.map(t=>`<div class="card key"><div class="eyebrow">טכניקה ${t.n} · שיעור לדוגמה</div><h3>${esc(t.title)}</h3><p>${t.lede}</p><a class="btn acc" href="#craft-${t.id}">לשיעור</a> ${cst(t.id).done?'<span class="pill done">נלמד</span>':''}</div>`).join('')}
- <div class="card flat"><p class="hint">כרגע יש במסלול שיעור אחד, כדי שתוכלי לבחון את הגישה. שאר הקורס נשאר כמו שהוא.</p></div></div>`}
+function vCraft(){const done=CRAFT.filter(t=>cst(t.id).done),free=done.filter(t=>!linkedTask('craft:'+t.id));
+ return`<div class="stack"><div><div class="eyebrow">מסלול מעשי</div><h1>שלוש התמחויות, טכניקה אחת בכל שיעור</h1><p class="lede">בכל שיעור: מה עושים, למה זה עשוי לעבוד, שש דוגמאות פריים אחר פריים, מתי כן ומתי לא, תרגיל של שלושה פריימים, ובסוף בדיקה אם זה מתאים למה שקורה אצלך. בלי אבחון עסקי ובלי מחקר מקדים.</p></div>
+ ${Object.keys(TRK).map(k=>{const ls=CRAFT.filter(t=>t.trk===k);return`<section class="card"><h2 style="margin-top:0">${TRK[k]}</h2><p>${TRKD[k]}</p>
+  ${ls.map(t=>`<div class="card key" style="margin-top:12px"><div class="eyebrow">טכניקה ${t.n} ${cst(t.id).done?'<span class="pill done">נלמד</span>':''}</div><h3>${esc(t.title)}</h3><p>${t.lede}</p><a class="btn acc" href="#craft-${t.id}">לשיעור</a></div>`).join('')}
+  <details style="margin-top:12px"><summary>טכניקות מתוכננות בהתמחות הזו. עוד לא נכתבו</summary><ul style="margin-top:10px">${CRAFT_PLAN[k].map(n=>`<li>${n}</li>`).join('')}</ul><p class="hint">אלה נושאים בלבד, לא תוכן. כל אחת תיכתב כשיעור מלא אחרי שתבחני את שלוש ההתמחויות.</p></details></section>`}).join('')}
+ <div class="card"><h3 style="margin-top:0">כמה טכניקות, משימה אחת</h3><p>אפשר ללמוד כמה טכניקות ברצף ולתרגל אותן יחד, ברצף אחד או ביום אחד, במקום משימה נפרדת לכל אחת. המשימה נבנית במרכז הלמידה, ואפשר לצרף אליה גם שיעורים מהקורס.</p>
+  <p class="hint">${done.length?'סימנת כנלמדו: '+done.map(cshort).join(', ')+'.':'עוד לא סימנת טכניקה כנלמדה.'}${done.length>free.length?' חלקן כבר משויכות למשימה משולבת פתוחה.':''}</p>
+  <button class="btn acc" type="button" data-act="cr-itask" ${free.length>=2?'':'disabled'}>בניית משימה משולבת מהטכניקות שלמדתי</button>${free.length<2?'<p class="hint">נדרשות שתי טכניקות לפחות שסומנו כנלמדו.</p>':''}</div>
+ <div class="card flat"><p class="hint">הקורס המלא נשאר כמו שהוא, כספריית ידע והעמקה: המודולים, המנגנונים, המעבדות ומרכז הלמידה.</p></div></div>`}
 
-NAV.splice(1,0,['craft','אמנות הסטורי']);
+NAV.splice(1,0,['craft','טכניקות']);
 const _render4=render;
 render=function(){_render4();const r=route();if(searchQ||!r.startsWith('craft'))return;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#craft'));
  $('#view').innerHTML=r==='craft'?vCraft():vCraftLesson(r.slice(6));$$('[data-player]').forEach(drawPlayer);if(S.last!==r){S.last=r;save()}};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="cr-"]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id,t=CRAFT.find(x=>x.id===id),st=cst(id);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="cr-"]');if(!b||b.disabled)return;const a=b.dataset.act;
+ if(a==='cr-itask'){S.idraft.units=CRAFT.filter(t=>cst(t.id).done).map(t=>'craft:'+t.id).filter(u=>!linkedTask(u));S.idraft.mode='int';LT='itask';save();location.hash='learn';scrollTo(0,0);return}
+ const id=b.dataset.id,t=CRAFT.find(x=>x.id===id),st=cst(id);
  if(a==='cr-pick'){st.pick=+b.dataset.i;save();keepY();return}
  if(a==='cr-done'){st.done=!st.done;save();keepY();return}
- if(a==='cr-note'){const txt='טכניקה: '+t.title+'. '+t.take;if(!S.notes.some(n=>n.text===txt))S.notes.unshift({id:uid(),d:today(),text:txt,src:'אמנות הסטורי'});save();b.textContent='נשמר במחברת';b.disabled=true;return}
+ if(a==='cr-note'){const txt='טכניקה: '+t.title+'. '+t.take;if(!S.notes.some(n=>n.text===txt))S.notes.unshift({id:uid(),d:today(),text:txt,src:TRK[t.trk]});save();b.textContent='נשמר במחברת';b.disabled=true;return}
  if(a==='cr-fb'){const d=t.drill,pick=+st.pick,sc=pick<9?d.scen[pick].raw:(st.own||'מצב שהיא המציאה, לא תואר');
-  const r=await craftAsk(`הטכניקה הנלמדת: "${t.title}". שלושה מהלכים: הפקדה (עובדה קונקרטית שנמסרת לצופה מוקדם, ושמישהי בסיפור עוד לא יודעת), הגיבורה שלא יודעת (פריים שבו היא פועלת בלי הידע), ורגע הגילוי (התגובה שלה, שלא הופקדה מראש).\nהמצב: ${sc}\nמה שכתבה:\n1. הפקדה: ${st.a0}\n2. הגיבורה שלא יודעת: ${st.a1}\n3. רגע הגילוי: ${st.a2}\n\nמבנה המשוב: (א) משפט אחד על כל אחד משלושת המהלכים: האם הוא עושה את תפקידו, ולמה. בדקי במיוחד אם ההפקדה היא עובדה או רמז, אם פריים 2 נטען במשמעות רק בזכות ההפקדה, ואם התגובה נשארה פתוחה. (ב) הפריים החלש מהשלושה, עם גרסה חלופית אחת שלך לאותו פריים, כהדגמה ולא כדרישה. (ג) משפט אחד: מה היא כבר עושה נכון בטכניקה הזו, אם יש.`,$('#cr-out'));
-  if(r){st.fb=r;save()}}});
-
-render();initCloud();initAI();
+  const r=await craftAsk(`הטכניקה הנלמדת: "${t.title}". ${d.skill}\nהמצב: ${sc}\nמה שכתבה:\n${d.fields.map((f,k)=>(k+1)+'. '+f+': '+st['a'+k]).join('\n')}\n\nמבנה המשוב: (א) משפט אחד על כל אחד משלושת המהלכים: האם הוא עושה את תפקידו, ולמה. ${d.check} (ב) הפריים החלש מהשלושה, עם גרסה חלופית אחת שלך לאותו פריים, כהדגמה ולא כדרישה. (ג) משפט אחד: מה היא כבר עושה נכון בטכניקה הזו, אם יש.`,$('#cr-out'));
+  if(r){st.fb=r;save()}return}
+ if(a==='cr-fit'){const w=t.when,r=await craftAsk(`הטכניקה שלמדה עכשיו: "${t.title}". ${t.drill.skill}\nמתי היא מתאימה: ${w.use.join(' ')}\nסימנים להזדמנות: ${w.spot.join(' ')}\nמתי היא לא מתאימה: ${w.not.join(' ')}\n\nטכניקות אחרות שהיא יכולה ללמוד:\n${CRAFT.filter(x=>x.id!==id).map(x=>'- "'+x.title+'" ('+TRK[x.trk]+'): '+x.drill.skill+' מתאימה: '+x.when.use.join(' ')).join('\n')}\n\nמה שהיא מתארת שקורה אצלה עכשיו:\n${st.life}\n\nמבנה התשובה: (א) משפט ראשון: מתאימה, מתאימה חלקית, או לא מתאימה, ולמה, על סמך מה שכתבה בלבד. (ב) אם מתאימה: איפה בדיוק ההזדמנות במה שתיארה, ומה יכול להיות הפריים הראשון, כהצעה אחת. (ג) אם לא מתאימה: איזו טכניקה מהרשימה מתאימה יותר ולמה, או שעדיף לומר את הדבר ישירות בלי טכניקה. (ד) אם יש שילוב טבעי עם טכניקה נוספת, משפט אחד עליו. אל תציעי יותר ממהלך אחד.`,$('#cr-fit-out'),CRAFT_FIT,'קוראת את מה שתיארת...');
+  if(r){st.fit=r;save()}}});
