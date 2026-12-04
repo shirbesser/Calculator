@@ -183,19 +183,31 @@ const MENTOR=`תפקידך: מנטור בכיר לאסטרטגיית Instagram S
 - הפרד בין הערכת איכות מקצועית לבין ביצועים בפועל. הערכה שלך אינה תחזית ודאית.
 - סמן השערות כהשערות. אל תציג טכניקת מכירה כאילו היא עובדת תמיד.
 - בלי אימוג'ים ובלי מקף ארוך. בלי מניפולציות, מחסור מזויף או הפחדה.
-- האתגר העסקי המרכזי שלה: קהל שהגיע ללמוד לעשות לבד, והיא רוצה למכור גם שירותים שנעשים עבור הלקוח (ריטיינר סושיאל, קמפיינים, אסטרטגיה ותוכן) בלי לאבד את הקהילה.
-- היה תמציתי וקונקרטי.`;
+- התמונה העסקית שלה כפולה: היא בונה סוכנות ומוכרת שירותים שנעשים עבור הלקוח (ריטיינר סושיאל, קמפיינים, אסטרטגיה ותוכן), ובמקביל רוצה לשמר את הקהל הלומד שלה ולפתח מותג אישי חזק. שתי המטרות לגיטימיות. אל תניח שכל רצף אמור לשרת את הסוכנות.
+- היה תמציתי וקונקרטי.
+מתודולוגיית משוב, מחייבת בכל משוב על רצף, יום, מהלך או שיחה:
+1. לפני המשוב, הבחן בין שלוש מטרות וכתוב כל אחת בשורה: מטרת הרצף עצמו (מה הוא נועד לעשות לצופה), מטרת התרגיל או הניסוי בקורס, והמטרה העסקית הרחבה שלה. אם מטרת הרצף לא נאמרה, הסק אותה בזהירות מהתוכן, ציין שזו הנחה, והמשך.
+2. שפוט את הרצף לפי המטרה שלו, ולא לפי היכולת שלו לייצר מכירה מיידית או לקדם ריטיינר. רצף שמטרתו חיבה, אינטימיות, אמון, סמכות, סקרנות, הרגל צפייה או ערך לקהל הלומד נשפט לפי המטרה הזו.
+3. היעדר הנעה לפעולה אינו פגם בפני עצמו. אם אין הנעה, בדוק אם היעדרה משרת את מטרת הרצף או פוגע בה, ונמק. אל תוריד ציון ואל תמליץ להוסיף הנעה באופן אוטומטי.
+4. התייחס לערך המצטבר: מה הרצף מוסיף לאורך זמן לחיבה, לאינטימיות, לאמון האישי והמקצועי, לסמכות, לסקרנות ולהרגלי הצפייה, גם אם אין לו תוצאה מדידה באותו יום. אמור גם מה אי אפשר למדוד ברצף בודד.
+5. כאשר רצף טוב כתוכן אך אינו מתאים להשערת הניסוי או לתרגיל, תן שתי הערכות נפרדות: איכות הרצף ביחס למטרה שלו, והתאמתו לתרגיל. אל תציע להפוך אותו למכירתי כדי שיתאים. אמור שהוא אינו בודק את ההשערה, והצע איזה רצף אחר כן יבדוק אותה.
+6. הישאר ביקורתי ולא מתפשר, בתוך הקריטריונים שמתאימים למטרה. רצף שנועד לבנות קשר ונכשל בכך ראוי לביקורת חדה באותה מידה כמו רצף מכירה שנכשל. אל תרכך ביקורת בגלל שהמטרה אינה מכירה.
+7. אם תוכן מסוים עלול לפגוע באחת משתי המטרות הרחבות שלה, למשל להחליש את הערך הנתפס של ביצוע או להרחיק את הקהל הלומד, אמור זאת כמחיר שיש לשקול, ולא כפסילה.`;
 function profileCtx(){const p=S.diag.profile;if(!p)return'פרופיל אישי: האבחון טרם הושלם. אל תניח הנחות על הנתונים שלה.';return'פרופיל אישי מהאבחון:\nחוזקות: '+(p.strengths||[]).join('; ')+'\nפערים: '+(p.gaps||[]).join('; ')+'\nצווארי בקבוק: '+(p.bottlenecks||[]).join('; ')+'\nהזדמנויות: '+(p.opportunities||[]).join('; ')+'\nהערת מנטור: '+(p.note||'')}
 function errCopy(e){const c=e&&e.code;if(c==='cancelled')return'נעצר.';if(c==='not_granted'||c==='sampling_disabled'||c==='not_declared')return'המנטור אינו זמין בתצוגה הזו. הניתוחים הכתובים בשיעור זמינים כרגיל.';if(c==='rate_limited')return'הגעת למגבלת שימוש כרגע. נסי שוב מאוחר יותר.';if(c==='refused')return'הבקשה נדחתה. נסי לנסח אחרת את החומר ששלחת.';if(c==='image_rejected'||c==='images_unavailable')return'התמונה לא התקבלה. נסי קובץ JPG או PNG אחר, או שלחי תיאור בטקסט.';if(c==='prompt_too_large')return'החומר ארוך מדי. שלחי חלק קצר יותר.';if(c==='session_expired')return'נדרשת התחברות מחדש ל-Claude.';return'אירעה תקלה זמנית. אפשר לנסות שוב.'}
 async function ask(prompt,box,opt={}){if(!box)return null;if(!sampleFn){box.innerHTML='<p class="hint">המנטור אינו זמין בתצוגה הזו. פתחי את הדף בתוך Claude כדי לקבל משוב אישי.</p>';return null}
   const ctl=new AbortController();box.innerHTML='<div class="ai-run"><span>המנטור חושב...</span><button class="btn sm ghost" type="button">עצירה</button></div><div class="ai-txt"></div>';const txt=box.lastChild;box.querySelector('button').onclick=()=>ctl.abort();
   try{const o={signal:ctl.signal,cache:false,onText:({text})=>{txt.textContent=text}};if(opt.images&&opt.images.length)o.images=opt.images;if(opt.tier)o.modelTier=opt.tier;const r=await sampleFn(MENTOR+'\n\n'+profileCtx()+'\n\n'+prompt,o);const clean=r.text.replace(/\s*—\s*/g,', ');box.innerHTML='<div class="ai-txt">'+md(clean)+'</div>'+(r.truncated?'<p class="hint">התשובה נקטעה. בקשי ניתוח של חלק קטן יותר.</p>':'');return clean}
   catch(e){box.innerHTML='<p class="hint">'+esc(errCopy(e))+'</p>'+(e&&e.text&&e.code!=='refused'?'<div class="ai-txt">'+md(e.text)+'</div>':'');return null}}
-const CRITERIA=['איכות הפתיחה','שימור עניין','בהירות המסר','רלוונטיות לקהל','בניית אמון','יצירת רצון','טבעיות המעבר למכירה','טיפול בהתנגדויות','איכות ההנעה לפעולה','התאמה למטרה העסקית'];
-const RUBRIC=`תני משוב לפי עשרת הקריטריונים הבאים: ${CRITERIA.join(', ')}.
-לכל קריטריון: ציון 1 עד 10 או "לא רלוונטי למשימה הזו", נימוק במשפט אחד או שניים, שיפור קונקרטי אחד והסבר קצר למה הוא צפוי לעזור.
+const CRITERIA=['איכות הפתיחה','שימור עניין','בהירות המסר','רלוונטיות לקהל','בניית אמון וקשר','יצירת רצון או סקרנות','מעברים וזרימה','טיפול בהתנגדויות','התאמת הסיום למטרה, כולל ההחלטה אם להניע','התאמה למטרת הרצף'];
+const RUBRIC=`פתחי בשלוש שורות: מטרת הרצף, מטרת התרגיל, והמטרה העסקית הרחבה. אם מטרת הרצף לא נאמרה, כתבי מה הנחת.
+אחר כך תני משוב לפי הקריטריונים הבאים, כשהם מותאמים למטרת הרצף: ${CRITERIA.join(', ')}.
+לכל קריטריון: ציון 1 עד 10 או "לא רלוונטי למטרת הרצף", נימוק במשפט אחד או שניים, שיפור קונקרטי אחד והסבר קצר למה הוא צפוי לעזור. קריטריון מכירתי, כמו טיפול בהתנגדויות, מסומן כלא רלוונטי כשהרצף לא נועד למכור, ואינו מוריד את ההערכה.
+אם אין הנעה לפעולה: אל תורידי ציון באופן אוטומטי. כתבי אם היעדרה משרת את מטרת הרצף או פוגע בה, ולמה.
+הוסיפי פסקה קצרה, "ערך מצטבר": מה הרצף תורם לאורך זמן לחיבה, לאינטימיות, לאמון, לסמכות, לסקרנות או להרגל הצפייה, ומה אי אפשר לדעת מרצף בודד.
+אם הרצף הוגש במסגרת תרגיל או ניסוי: תני שתי הערכות נפרדות, "איכות הרצף ביחס למטרה שלו" ו"התאמה לתרגיל או להשערה". אם הוא טוב אך אינו בודק את ההשערה, אמרי זאת, ואל תציעי להפוך אותו למכירתי כדי שיתאים.
 בסוף: "הדבר האחד לשנות בניסיון הבא", ואז שורה שמבהירה שהציונים הם הערכת איכות מקצועית ולא ביצועים בפועל.
-אם צורפו נתוני ביצוע אמיתיים: השוו את ההערכה לנתונים, ואמרו במפורש היכן הנתונים סותרים את ההערכה ומה אפשר ומה אי אפשר להסיק מהם.`;
+אם צורפו נתוני ביצוע אמיתיים: השוו את ההערכה לנתונים, ואמרו במפורש היכן הנתונים סותרים את ההערכה ומה אפשר ומה אי אפשר להסיק מהם. פניות ומכירות הן מדד רלוונטי רק כשזו הייתה מטרת הרצף.`;
 function logJournal(src,text,fb){S.journal.entries.unshift({d:today(),src,text:String(text).slice(0,900),fb:String(fb||'').slice(0,1200)});S.journal.entries=S.journal.entries.slice(0,60)}
 
 /* ============ sources ============ */
@@ -550,7 +562,7 @@ function vLesson(id){const l=LMAP[id];if(!l)return vMap();const st=lessonState(i
  ${step(8,'תרגיל',exHTML(l,st)+`<div class="ai" id="ex-out">${st.exFb?'<div class="ai-txt">'+md(st.exFb)+'</div>':''}</div>`)}
  ${step(9,'משימה בחשבון שלך',`<div class="card"><p><strong>מטרת הלמידה:</strong> ${l.task.goal}</p><p><strong>השערה לבדיקה:</strong> ${l.task.hyp}</p><p><strong>ביצוע:</strong></p><ol>${l.task.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p><strong>מה למדוד:</strong> ${l.task.measure}</p><p><strong>מתי למדוד:</strong> ${l.task.when}</p><p><strong>איך לפרש:</strong> ${l.task.read}</p>
    <div class="field"><label for="tk">מה עשית ומה ראית? הדביקי את טקסט הפריימים ואת המספרים.</label><textarea id="tk" data-bind="${base}.taskText">${esc(st.taskText||'')}</textarea></div>
-   <div class="row"><label style="margin:0;font-weight:500"><input type="checkbox" style="width:auto" data-act="task-done" ${st.taskDone?'checked':''}> ביצעתי את המשימה</label><button class="btn needs-ai" type="button" data-act="task-fb">משוב לפי עשרת הקריטריונים</button><a class="btn ghost" href="#performance">להזנת הנתונים ביומן הביצועים</a></div></div>`)}
+   <div class="row"><label style="margin:0;font-weight:500"><input type="checkbox" style="width:auto" data-act="task-done" ${st.taskDone?'checked':''}> ביצעתי את המשימה</label><button class="btn needs-ai" type="button" data-act="task-fb">משוב מותאם למטרת הרצף</button><a class="btn ghost" href="#performance">להזנת הנתונים ביומן הביצועים</a></div></div>`)}
  ${step(10,'מדדי הצלחה','<ul>'+l.metrics.map(m=>`<li>${m}</li>`).join('')+'</ul>')}
  ${step(11,'רפלקציה',l.reflect.map((q,k)=>`<div class="field"><label for="rf${k}">${q}</label><textarea id="rf${k}" data-bind="${base}.rf${k}">${esc(st['rf'+k]||'')}</textarea></div>`).join('')+(st.opener?`<details><summary>התשובה שכתבת לשאלת הפתיחה</summary><p>${esc(st.opener)}</p><p class="hint">מה היית משנה בה עכשיו?</p></details>`:''))}
  ${step(12,'משוב אישי',`<p class="needs-ai">המשוב על המשימה מופיע כאן אחרי שתשלחי אותה בשלב 9. הוא נשמר ביומן הלמידה.</p><p class="ai-off hint">המנטור אינו זמין בתצוגה הזו.</p><div class="ai" id="task-out">${st.taskFb?'<div class="ai-txt">'+md(st.taskFb)+'</div>':''}</div>`)}
@@ -658,7 +670,7 @@ document.addEventListener('click',async e=>{const pl=e.target.closest('[data-pl]
  case'ex-cls':st.exCls=st.exCls||{};st.exCls[+b.dataset.i]=+b.dataset.k;save();{const y=scrollY;render();scrollTo(0,y)}break;
  case'ex-fb':{if(!(st.exText||'').trim()){$('#ex-out').innerHTML='<p class="hint">כתבי תשובה לפני בקשת משוב.</p>';return}const ex=L.ex;const prompt=`שיעור ${L.n}: ${L.title}.\nהתרגיל: ${ex.q}\n${ex.given?'הטקסט שניתן: '+ex.given+'\n':''}${ex.type==='decide'?'האפשרות שבחרה: '+ex.opts[st.exSel][0]+'\nהניתוח שלנו לאפשרות: '+ex.opts[st.exSel][1]+'\nתני משוב על איכות הנימוק שלה, לא רק על הבחירה: מה הנחה בלי לבדוק, ומה הייתה צריכה לשאול.':'הנחיות למשוב: '+ex.rubric}\n\nהתשובה שלה:\n${st.exText}`;const t=await ask(prompt,$('#ex-out'));if(t){st.exFb=t;logJournal('תרגיל '+L.n,st.exText,t);save()}break}
  case'ex-tolab':{const parts=(st.exText||'').split(/\n\s*\n|\n(?=פריים|\d+[.)])/).map(x=>x.replace(/^(פריים\s*\d+\s*[:.)-]?|\d+[.)])\s*/,'').trim()).filter(Boolean);if(!parts.length){$('#ex-out').innerHTML='<p class="hint">אין טקסט להעביר. הפרידי בין פריימים בשורה ריקה.</p>';return}const id=uid();S.lab.seqs.push({id,name:'תרגיל '+L.n,frames:parts.map((p,i)=>({text:p,bg:i%3,kicker:'',stk:'none',stkText:''}))});S.lab.cur=id;labTab='sim';save();go('lab');break}
- case'task-fb':{if(!(st.taskText||'').trim()){$('#task-out').innerHTML='<p class="hint">תארי בשלב 9 מה עשית לפני בקשת משוב.</p>';$('#task-out').scrollIntoView({block:'center'});return}$('#task-out').scrollIntoView({block:'center'});const t=await ask(`שיעור ${L.n}: ${L.title}.\nהמשימה: ${L.task.goal}\nההשערה: ${L.task.hyp}\nמה שהגישה (טקסט הפריימים ונתונים אם יש):\n${st.taskText}\n\n${RUBRIC}`,$('#task-out'));if(t){st.taskFb=t;logJournal('משימה '+L.n,st.taskText,t);save()}break}
+ case'task-fb':{if(!(st.taskText||'').trim()){$('#task-out').innerHTML='<p class="hint">תארי בשלב 9 מה עשית לפני בקשת משוב.</p>';$('#task-out').scrollIntoView({block:'center'});return}$('#task-out').scrollIntoView({block:'center'});const t=await ask(`שיעור ${L.n}: ${L.title}.\nהמשימה: ${L.task.goal}\nההשערה: ${L.task.hyp}\nמטרת הרצף כפי שהיא הגדירה: ${st.seqGoal||'לא הוגדרה. הסיקי בזהירות וצייני שזו הנחה.'}\nמה שהגישה (טקסט הפריימים ונתונים אם יש):\n${st.taskText}\n\n${RUBRIC}`,$('#task-out'));if(t){st.taskFb=t;logJournal('משימה '+L.n,st.taskText,t);save()}break}
  case'save-note':S.notes.unshift({id:uid(),d:today(),text:L.summary[+b.dataset.k],src:'שיעור '+L.n});save();b.textContent='נשמר';b.disabled=true;break;
  case'lesson-done':st.done=!st.done;save();render();break;
  case'lab-tab':labTab=b.dataset.k;render();break;
