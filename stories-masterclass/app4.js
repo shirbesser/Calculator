@@ -298,4 +298,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   keepY();break}
  }});
 
-render();initCloud();initAI();
+
