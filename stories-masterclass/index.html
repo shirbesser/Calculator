@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Science of Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: private-academy reader. Fixed index rail on the right, one calm reading column, phone mock as the only saturated object. */
+:root{
+  --paper:#F3F2EF; --surface:#FFFFFF; --ink:#15161D; --muted:#5F6170; --line:#DCDAD4;
+  --accent:#7B1E3C; --accent-soft:#F1E3E7; --on-accent:#FFFFFF;
+  --t-off:#27456B; --t-res:#1F5E57; --t-pra:#7A5A12; --t-hyp:#7B1E3C;
+  --good:#1F6B45; --warn:#8A5A00;
+  --display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
+  --body:"Assistant","Heebo","Arial Hebrew",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111218; --surface:#1A1B23; --ink:#ECEAE4; --muted:#A3A5B2; --line:#2D2F3B;
+    --accent:#E391AA; --accent-soft:#2E1B23; --on-accent:#1A0B11;
+    --t-off:#9DBBE4; --t-res:#86CFC5; --t-pra:#E0BE6C; --t-hyp:#E391AA;
+    --good:#7FD0A4; --warn:#E0BE6C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111218; --surface:#1A1B23; --ink:#ECEAE4; --muted:#A3A5B2; --line:#2D2F3B;
+  --accent:#E391AA; --accent-soft:#2E1B23; --on-accent:#1A0B11;
+  --t-off:#9DBBE4; --t-res:#86CFC5; --t-pra:#E0BE6C; --t-hyp:#E391AA;
+  --good:#7FD0A4; --warn:#E0BE6C; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65}
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)} h2{font-size:clamp(23px,3.2vw,30px)} h3{font-size:21px} h4{font-size:18px}
+h5{font-family:var(--body);font-size:16px;font-weight:700;margin:14px 0 4px}
+p{margin:0 0 12px;max-width:68ch} ul,ol{margin:0 0 12px;padding-inline-start:22px;max-width:68ch} li{margin-bottom:5px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.rail{border-inline-end:1px solid var(--line);padding:26px 18px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.brand{font-family:var(--display);font-size:21px;line-height:1.15} .brand small{display:block;font-family:var(--body);font-size:12px;letter-spacing:.14em;color:var(--muted);margin-top:6px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:block;padding:8px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500;font-size:16px}
+.nav a:hover{background:var(--accent-soft)} .nav a.on{background:var(--ink);color:var(--paper)}
+.sync{font-size:13px;color:var(--muted);margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.main{padding:26px clamp(16px,4vw,56px) 80px;min-width:0}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:26px;flex-wrap:wrap}
+.top input{flex:1;min-width:160px}
+.eyebrow{font-size:13px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:8px}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+.stack{display:flex;flex-direction:column;gap:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.card.flat{background:transparent}
+.card.key{border-color:var(--accent);border-inline-start-width:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:15px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{padding:5px 10px;font-size:14px} .btn:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
+textarea{min-height:96px;resize:vertical;line-height:1.55}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:5px} .hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+.field{margin-bottom:16px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:4px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.tag.off{color:var(--t-off)} .tag.res{color:var(--t-res)} .tag.pra{color:var(--t-pra)} .tag.hyp{color:var(--t-hyp);border-style:dashed}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
+.pill.done{background:transparent;border:1px solid var(--good);color:var(--good)} .pill.lock{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.step{border-top:1px solid var(--line);padding-top:26px;margin-top:30px}
+.step>.n{font-family:var(--display);color:var(--accent);font-size:15px;letter-spacing:.08em;margin-bottom:4px}
+.step>h3{margin-bottom:12px}
+.ev{border-inline-start:3px solid var(--line);padding:4px 14px;margin-bottom:12px}
+.ev .src{font-size:14px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;align-items:start}
+.player{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+.phone{width:236px;height:420px;border-radius:26px;background:#0D0D12;padding:8px;position:relative;flex:none;color:#fff}
+.ph-screen{position:absolute;inset:8px;border-radius:19px;overflow:hidden;display:flex;flex-direction:column}
+.ph-bars{display:flex;gap:3px;padding:9px 9px 0;position:relative;z-index:2;direction:rtl}
+.ph-bars i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35)} .ph-bars i.done,.ph-bars i.cur{background:#fff}
+.ph-head{display:flex;gap:7px;align-items:center;padding:8px 10px;font-size:12px;position:relative;z-index:2}
+.ph-head span:last-child{margin-inline-start:auto;opacity:.8;font-variant-numeric:tabular-nums}
+.ph-av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#E391AA,#7B1E3C);flex:none}
+.ph-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 16px 22px;min-height:0;overflow:auto}
+.ph-kicker{font-size:11.5px;letter-spacing:.1em;opacity:.85;font-weight:700}
+.ph-text{font-size:17px;line-height:1.35;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph-text.long{font-size:10.5px;font-weight:500;line-height:1.35}
+.ph-stk{background:#fff;color:#15161D;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700;text-align:center}
+.ph-stk small{display:flex;gap:6px;margin-top:6px;font-weight:600} .ph-stk small b{flex:1;border:1px solid #ccc;border-radius:6px;padding:3px}
+.ph-stk.link{background:rgba(255,255,255,.92);border-radius:99px;align-self:center;padding:6px 14px}
+.bg0{background:#22232E}.bg1{background:linear-gradient(160deg,#7B1E3C,#2A0E19)}.bg2{background:linear-gradient(160deg,#27456B,#101B2B)}
+.bg3{background:#E9E4DA;color:#15161D}.bg4{background:linear-gradient(160deg,#1F5E57,#0C2422)}.bg5{background:linear-gradient(160deg,#8A5A00,#2E1E00)}
+.ph-tap{position:absolute;top:50px;bottom:8px;width:50%;background:transparent;border:0;cursor:pointer;z-index:3}
+.ph-tap.next{left:8px}.ph-tap.prev{right:8px}
+.why{min-width:0} .why .k{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+table{border-collapse:collapse;width:100%;font-size:15px} th,td{text-align:start;padding:7px 9px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap} th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.ai{border:1px solid var(--accent);border-radius:10px;padding:16px;background:var(--accent-soft);margin-top:12px}
+.ai:empty{display:none} .ai-run{display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:8px}
+.ai-txt{white-space:pre-wrap} .ai-txt p,.ai-txt ul{white-space:normal}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden} .bar i{display:block;height:100%;background:var(--accent)}
+.kpi b{font-family:var(--display);font-size:32px;font-weight:500;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--muted)}
+.opt{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;cursor:pointer;background:var(--surface);text-align:start;width:100%;font:inherit;color:var(--ink)}
+.opt.sel{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap} .chip{font:inherit;font-size:14.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.frow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.frow .num{font-family:var(--display);color:var(--muted);padding-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.note-i{border-bottom:1px solid var(--line);padding:12px 0}
+.no-ai .needs-ai{display:none} .ai-off{display:none} .no-ai .ai-off{display:block}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--surface)} summary{cursor:pointer;font-weight:600}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:14px 16px;gap:10px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px} .nav a{white-space:nowrap;font-size:15px}
+  .sync{margin:0;border:0;padding:0}
+  .player{grid-template-columns:1fr} .phone{margin-inline:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">The Science of Stories<small>ADVANCED MASTERCLASS</small></div>
+    <nav class="nav" id="nav" aria-label="ניווט ראשי"></nav>
+    <div class="sync" id="sync">טוען מצב שמירה...</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <input id="q" type="search" placeholder="חיפוש בשיעורים, במקורות, במחברת ובתבניות" aria-label="חיפוש">
+      <button class="btn acc" type="button" data-act="resume">המשיכי מהמקום שעצרת</button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>new Date().toISOString().slice(0,10);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const fmt=(n,d=0)=>n==null||!isFinite(n)?'אין נתון':n.toLocaleString('he-IL',{maximumFractionDigits:d});
+const pct=n=>n==null||!isFinite(n)?'אין נתון':(n*100).toFixed(0)+'%';
+function get(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],S)}
+function set(path,v){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++){if(typeof o[ks[i]]!=='object'||o[ks[i]]===null)o[ks[i]]={};o=o[ks[i]]}o[ks[ks.length-1]]=v}
+function merge(a,b){if(Array.isArray(b))return b;if(b&&typeof b==='object'){const o=(a&&typeof a==='object'&&!Array.isArray(a))?{...a}:{};for(const k in b)o[k]=merge(o[k],b[k]);return o}return b===undefined?a:b}
+function md(t){let h=esc(String(t).replace(/\s*—\s*/g,', '));h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');let out='',ul=false;for(const l of h.split('\n')){const m=l.match(/^\s*[-*•]\s+(.*)/),hd=l.match(/^\s*#{1,4}\s+(.*)/);if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+m[1]+'</li>';continue}if(ul){out+='</ul>';ul=false}if(hd)out+='<h5>'+hd[1]+'</h5>';else if(l.trim())out+='<p>'+l+'</p>'}if(ul)out+='</ul>';return out}
+
+/* ============ state + storage ============ */
+const KEY='science-of-stories-v1';
+function defaults(){return{v:1,updatedAt:0,diag:{a:{},mix:{personal:40,pro:45,sales:15},materials:'',profile:null,done:false},
+  lessons:{},lab:{seqs:[{id:'s1',name:'רצף ראשון',frames:[{text:'כתבי כאן את פריים הפתיחה שלך',bg:1,kicker:'',stk:'none',stkText:''}]}],cur:'s1',persona:'outsourcer',sim:'',cta:{versions:['','',''],ctx:'',out:''},clinic:[],sales:{service:'',price:'',audience:'',objections:'',goal:'',draft:'',fb:'',rounds:0,improved:''}},
+  plan:{pace:5,days:{},weekly:{}},perf:{entries:[]},notes:[],journal:{entries:[],patterns:''},last:'home'}}
+let S=defaults();
+try{const r=localStorage.getItem(KEY);if(r)S=merge(defaults(),JSON.parse(r))}catch(e){}
+const cloud={ref:null,busy:false,dirty:false,mode:'pending'};
+let saveT=null;
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloud.dirty=true;clearTimeout(saveT);saveT=setTimeout(pushCloud,2500)}
+function syncLabel(extra){const el=$('#sync');const m={pending:'בודקת אחסון אישי...',cloud:'ההתקדמות נשמרת באחסון אישי ופרטי בחשבון שלך, וזמינה מכל מכשיר.',local:'ההתקדמות נשמרת במכשיר זה בלבד. לגיבוי או מעבר מכשיר: ייצוא בעמוד "נתונים וגיבוי".'};el.textContent=(m[cloud.mode]||'')+(extra?' '+extra:'')}
+async function pushCloud(){if(!cloud.ref||cloud.busy||!cloud.dirty)return;cloud.busy=true;cloud.dirty=false;try{const json=JSON.stringify(S);if(json.length>230000){syncLabel('הנתונים גדולים מדי לשמירה בענן. מחקי ניתוחים ישנים בקליניקה.');}else{await cloud.ref.set({json,updatedAt:S.updatedAt});syncLabel('נשמר '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'.')}}catch(e){cloud.dirty=true;syncLabel('שמירה בענן נכשלה כרגע. העותק במכשיר מעודכן.')}cloud.busy=false;if(cloud.dirty){clearTimeout(saveT);saveT=setTimeout(pushCloud,4000)}}
+async function initCloud(){try{if(!window.claude)throw 0;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user?await user.id():null;if(!db||!id)throw 0;const ref=db.doc('data/users/'+id+'/state');const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),10000))]);cloud.ref=ref;cloud.mode='cloud';if(snap.exists){const d=snap.data();if(d&&typeof d.json==='string'){const remote=JSON.parse(d.json);if((remote.updatedAt||0)>(S.updatedAt||0)){S=merge(defaults(),remote);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}else if((S.updatedAt||0)>(remote.updatedAt||0)){cloud.dirty=true;pushCloud()}}}else if(S.updatedAt){cloud.dirty=true;pushCloud()}syncLabel()}catch(e){cloud.mode='local';syncLabel()}}
+
+/* ============ AI mentor ============ */
+let sampleFn=null,imgLimit=0,dl=null;const uploads={};
+async function initAI(){try{if(window.claude){sampleFn=await claude.use('sample');dl=await claude.use('downloads')}}catch(e){}if(sampleFn){try{const l=await sampleFn.limits();imgLimit=l&&l.images?l.images.maxCount:0}catch(e){}}document.body.classList.toggle('no-ai',!sampleFn);if(route().startsWith('lab')||route()==='diagnostic'||route()==='data')render()}
+const MENTOR=`תפקידך: מנטור בכיר לאסטרטגיית Instagram Stories, פסיכולוגיית מכירה והתנהגות צרכנים. כתוב בעברית, בלשון נקבה כלפי הלומדת.
+כללים מחייבים:
+- היא מומחית לצמיחה באינסטגרם ובעלת סוכנות. אל תסביר יסודות ואל תיתן עצות גנריות.
+- בלי מחמאות ריקות. אתגר את החשיבה שלה, הצבע על טעויות ועל זוויות שלא נשקלו.
+- אל תמציא מחקרים, נתונים, ציטוטים או מקרי בוחן. אם חסר מידע, אמור במפורש מה חסר.
+- הפרד בין הערכת איכות מקצועית לבין ביצועים בפועל. הערכה שלך אינה תחזית ודאית.
+- סמן השערות כהשערות. אל תציג טכניקת מכירה כאילו היא עובדת תמיד.
+- בלי אימוג'ים ובלי מקף ארוך. בלי מניפולציות, מחסור מזויף או הפחדה.
+- האתגר העסקי המרכזי שלה: קהל שהגיע ללמוד לעשות לבד, והיא רוצה למכור גם שירותים שנעשים עבור הלקוח (ריטיינר סושיאל, קמפיינים, אסטרטגיה ותוכן) בלי לאבד את הקהילה.
+- היה תמציתי וקונקרטי.`;
+function profileCtx(){const p=S.diag.profile;if(!p)return'פרופיל אישי: האבחון טרם הושלם. אל תניח הנחות על הנתונים שלה.';return'פרופיל אישי מהאבחון:\nחוזקות: '+(p.strengths||[]).join('; ')+'\nפערים: '+(p.gaps||[]).join('; ')+'\nצווארי בקבוק: '+(p.bottlenecks||[]).join('; ')+'\nהזדמנויות: '+(p.opportunities||[]).join('; ')+'\nהערת מנטור: '+(p.note||'')}
+function errCopy(e){const c=e&&e.code;if(c==='cancelled')return'נעצר.';if(c==='not_granted'||c==='sampling_disabled'||c==='not_declared')return'המנטור אינו זמין בתצוגה הזו. הניתוחים הכתובים בשיעור זמינים כרגיל.';if(c==='rate_limited')return'הגעת למגבלת שימוש כרגע. נסי שוב מאוחר יותר.';if(c==='refused')return'הבקשה נדחתה. נסי לנסח אחרת את החומר ששלחת.';if(c==='image_rejected'||c==='images_unavailable')return'התמונה לא התקבלה. נסי קובץ JPG או PNG אחר, או שלחי תיאור בטקסט.';if(c==='prompt_too_large')return'החומר ארוך מדי. שלחי חלק קצר יותר.';if(c==='session_expired')return'נדרשת התחברות מחדש ל-Claude.';return'אירעה תקלה זמנית. אפשר לנסות שוב.'}
+async function ask(prompt,box,opt={}){if(!box)return null;if(!sampleFn){box.innerHTML='<p class="hint">המנטור אינו זמין בתצוגה הזו. פתחי את הדף בתוך Claude כדי לקבל משוב אישי.</p>';return null}
+  const ctl=new AbortController();box.innerHTML='<div class="ai-run"><span>המנטור חושב...</span><button class="btn sm ghost" type="button">עצירה</button></div><div class="ai-txt"></div>';const txt=box.lastChild;box.querySelector('button').onclick=()=>ctl.abort();
+  try{const o={signal:ctl.signal,cache:false,onText:({text})=>{txt.textContent=text}};if(opt.images&&opt.images.length)o.images=opt.images;if(opt.tier)o.modelTier=opt.tier;const r=await sampleFn(MENTOR+'\n\n'+profileCtx()+'\n\n'+prompt,o);const clean=r.text.replace(/\s*—\s*/g,', ');box.innerHTML='<div class="ai-txt">'+md(clean)+'</div>'+(r.truncated?'<p class="hint">התשובה נקטעה. בקשי ניתוח של חלק קטן יותר.</p>':'');return clean}
+  catch(e){box.innerHTML='<p class="hint">'+esc(errCopy(e))+'</p>'+(e&&e.text&&e.code!=='refused'?'<div class="ai-txt">'+md(e.text)+'</div>':'');return null}}
+const CRITERIA=['איכות הפתיחה','שימור עניין','בהירות המסר','רלוונטיות לקהל','בניית אמון','יצירת רצון','טבעיות המעבר למכירה','טיפול בהתנגדויות','איכות ההנעה לפעולה','התאמה למטרה העסקית'];
+const RUBRIC=`תני משוב לפי עשרת הקריטריונים הבאים: ${CRITERIA.join(', ')}.
+לכל קריטריון: ציון 1 עד 10 או "לא רלוונטי למשימה הזו", נימוק במשפט אחד או שניים, שיפור קונקרטי אחד והסבר קצר למה הוא צפוי לעזור.
+בסוף: "הדבר האחד לשנות בניסיון הבא", ואז שורה שמבהירה שהציונים הם הערכת איכות מקצועית ולא ביצועים בפועל.
+אם צורפו נתוני ביצוע אמיתיים: השוו את ההערכה לנתונים, ואמרו במפורש היכן הנתונים סותרים את ההערכה ומה אפשר ומה אי אפשר להסיק מהם.`;
+function logJournal(src,text,fb){S.journal.entries.unshift({d:today(),src,text:String(text).slice(0,900),fb:String(fb||'').slice(0,1200)});S.journal.entries=S.journal.entries.slice(0,60)}
+
+/* ============ sources ============ */
+const SRC={
+ ig23:{t:'Instagram Ranking Explained, Adam Mosseri, 31.5.2023',u:'https://about.instagram.com/blog/announcements/instagram-ranking-explained',c:'off',n:'הפוסט הרשמי על דירוג פיד, סטוריז, Reels ו-Explore. לפי הפוסט, האותות המרכזיים בסטוריז הם היסטוריית צפייה, היסטוריית מעורבות וקרבה.'},
+ meta:{t:'Instagram Stories AI system, Meta Transparency Center',u:'https://transparency.meta.com/features/explaining-ranking/ig-stories/',c:'off',n:'כרטיס המערכת הרשמי. מתאר את התחזיות שהמערכת מבצעת ומציין שהמודלים והאותות משתנים לעיתים קרובות.'},
+ smt25:{t:'Social Media Today: סיכום הסבר של Mosseri על דירוג סטוריז, 2025',u:'https://www.socialmediatoday.com/news/instagram-stories-ranking-factors-2025/738541/',c:'pra',n:'סיקור משני, לא מקור רשמי. מדווח שהאותות המרכזיים שהוזכרו הם הסיכוי להקיש על הסטורי והסיכוי לסמן לייק.'},
+ eng:{t:'Engadget: תיקון הבאג שפגע בחשיפה בעת העלאת כמה סטוריז ביום',u:'https://www.engadget.com/social-media/instagram-fixed-an-issue-that-caused-posting-multiple-stories-to-tank-your-reach-184714482.html',c:'pra',n:'סיקור משני של הצהרת Mosseri: העלאת סטוריז נוספים באותו יום לא אמורה עוד להוריד את החשיפה הכוללת, ובמיוחד לא של הסטורי הראשון.'},
+ loew:{t:'Loewenstein (1994). The psychology of curiosity: A review and reinterpretation. Psychological Bulletin, 116(1), 75-98',u:'https://doi.org/10.1037/0033-2909.116.1.75',c:'res',n:'תיאוריית פער המידע: סקרנות כתחושת חסך שנוצרת כשהקשב מופנה לפער בין מה שידוע למה שרוצים לדעת.'},
+ golman:{t:'Golman & Loewenstein. Information gaps: A theory of preferences regarding the presence and absence of information',u:'https://www.cmu.edu/dietrich/sds/docs/golman/Information%20Gaps--Golman%20and%20Loewenstein.pdf',c:'res',n:'הרחבה תיאורטית של פער המידע, כולל מצבים שבהם אנשים נמנעים ממידע.'},
+ kang:{t:'Kang et al. (2009). The wick in the candle of learning. Psychological Science, 20(8), 963-973',u:'https://pubmed.ncbi.nlm.nih.gov/19619181/',c:'res',n:'ניסוי שאלות טריוויה: סקרנות נקשרה לפעילות בגרעין הזנבי, לנכונות לשלם בזמן או באסימונים עבור תשובה, ולזכירה טובה יותר של תשובות מפתיעות.'},
+ gruber:{t:'Gruber, Gelman & Ranganath (2014). States of curiosity modulate hippocampus-dependent learning via the dopaminergic circuit. Neuron',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4252494',c:'res',n:'מצבי סקרנות שיפרו למידה גם של מידע אגבי שהוצג בזמן ההמתנה לתשובה. ניסוי מעבדה עם שאלות טריוויה.'},
+ kidd:{t:'Kidd & Hayden (2015). The psychology and neuroscience of curiosity. Neuron, 88(3), 449-460',u:'https://doi.org/10.1016/j.neuron.2015.09.010',c:'res',n:'סקירה רחבה של חקר הסקרנות ומגבלותיו.'},
+ schultz:{t:'Schultz, Dayan & Montague (1997). A neural substrate of prediction and reward. Science, 275, 1593-1599',u:'https://doi.org/10.1126/science.275.5306.1593',c:'res',n:'שגיאת ניבוי תגמול: נוירונים דופמינרגיים מגיבים לפער בין תגמול צפוי לתגמול שהתקבל. המחקר המקורי בבעלי חיים.'},
+ berridge:{t:'Berridge & Robinson (2016). Liking, wanting, and the incentive-sensitization theory of addiction. American Psychologist, 71(8), 670-679',u:'https://pubmed.ncbi.nlm.nih.gov/27977239/',c:'res',n:'הבחנה בין wanting ל-liking: דופמין מזולימבי קשור להנעה ולרצייה, לא להנאה עצמה.'},
+ sweller:{t:'Sweller (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257-285',u:'https://doi.org/10.1207/s15516709cog1202_4',c:'res',n:'מקור תיאוריית העומס הקוגניטיבי. נחקר בהקשר של למידה ופתרון בעיות.'},
+ mayer:{t:'Mayer & Moreno (2003). Nine ways to reduce cognitive load in multimedia learning. Educational Psychologist, 38(1), 43-52',u:'https://doi.org/10.1207/S15326985EP3801_6',c:'res',n:'עקרונות כמו פילוח, ניכוש, איתות והימנעות מיתירות. נחקרו בחומרי למידה, לא בסטוריז.'},
+ reber:{t:'Reber, Schwarz & Winkielman (2004). Processing fluency and aesthetic pleasure. Personality and Social Psychology Review, 8(4), 364-382',u:'https://doi.org/10.1207/s15327957pspr0804_3',c:'res',n:'שטף עיבוד: גירוי שקל לעבד נשפט בחיוב רב יותר.'},
+ wood:{t:'Wood & Neal (2007). A new look at habits and the habit-goal interface. Psychological Review, 114(4), 843-863',u:'https://pubmed.ncbi.nlm.nih.gov/17907866/',c:'res',n:'הרגל כקשר נלמד בין הקשר לתגובה, שמופעל על ידי ההקשר ללא תיווך של מטרה.'},
+ lally:{t:'Lally et al. (2010). How are habits formed: Modelling habit formation in the real world. European Journal of Social Psychology, 40(6), 998-1009',u:'https://doi.org/10.1002/ejsp.674',c:'res',n:'חציון של 66 יום עד להתייצבות אוטומטיות, בטווח של 18 עד 254 יום. הרגלי בריאות שנבחרו עצמאית, לא צפייה במדיה.'},
+ montoya:{t:'Montoya et al. (2017). A re-examination of the mere exposure effect. Psychological Bulletin',u:'https://pubmed.ncbi.nlm.nih.gov/28263645/',c:'res',n:'מטא-אנליזה של 268 אומדני עקומה מ-81 מאמרים: חיבה עולה עם חשיפה חוזרת ואז יורדת, בצורת U הפוכה.'},
+ zajonc:{t:'Zajonc (1968). Attitudinal effects of mere exposure. Journal of Personality and Social Psychology, 9(2), 1-27',u:'https://doi.org/10.1037/h0025848',c:'res',n:'המאמר המקורי על אפקט החשיפה.'},
+ peak:{t:'Kahneman, Fredrickson, Schreiber & Redelmeier (1993). When more pain is preferred to less: Adding a better end. Psychological Science, 4(6), 401-405',u:'https://doi.org/10.1111/j.1467-9280.1993.tb00589.x',c:'res',n:'כלל השיא והסוף: הערכה בדיעבד של חוויה מושפעת באופן לא פרופורציונלי מרגע השיא ומהסוף. נחקר בחוויות אי-נוחות.'},
+ sheldon:{t:'Sheldon & Bryant (2016). Instagram: Motives for its use and relationship to narcissism and contextual age. Computers in Human Behavior, 58, 89-97',u:'https://doi.org/10.1016/j.chb.2015.12.059',c:'res',n:'מניעי שימוש באינסטגרם: מעקב וידע על אחרים, תיעוד, מגניבות ויצירתיות. עוסק באינסטגרם בכלל, לא בסטוריז.'},
+ sok:{t:'Sokolova & Kefi (2020). Instagram and YouTube bloggers promote it, why should I buy? Journal of Retailing and Consumer Services, 53',u:'https://ideas.repec.org/a/eee/joreco/v53y2020ics0969698918307963.html',c:'res',n:'אמינות ואינטראקציה פארא-חברתית נקשרו חיובית לכוונת רכישה. מחקר מתאמי מבוסס שאלונים. ישמש במודול 4.'},
+ horton:{t:'Horton & Wohl (1956). Mass communication and para-social interaction. Psychiatry, 19(3), 215-229',u:'https://doi.org/10.1080/00332747.1956.11023049',c:'res',n:'המאמר המכונן על קשר פארא-חברתי. ישמש במודול 4.'},
+ elm:{t:'Petty & Cacioppo (1986). The Elaboration Likelihood Model of persuasion. Advances in Experimental Social Psychology, 19',u:'https://doi.org/10.1016/S0065-2601(08)60214-2',c:'res',n:'מסלול מרכזי ומסלול היקפי בשכנוע. ישמש במודולים 6 ו-7.'},
+ kt:{t:'Kahneman & Tversky (1979). Prospect theory. Econometrica, 47(2), 263-291',u:'https://doi.org/10.2307/1914185',c:'res',n:'רתיעה מהפסד. ישמש במודול 6.'},
+ fitd:{t:'Freedman & Fraser (1966). Compliance without pressure: The foot-in-the-door technique. JPSP, 4(2), 195-202',u:'https://doi.org/10.1037/h0023552',c:'res',n:'מחויבות הדרגתית. ישמש במודול 5.'},
+ spt:{t:'Altman & Taylor (1973). Social Penetration Theory (סקירה)',u:'https://en.wikipedia.org/wiki/Social_penetration_theory',c:'res',n:'חשיפה עצמית הדרגתית ברוחב ובעומק. הקישור הוא לסקירה אנציקלופדית, המקור הוא ספר. ישמש במודול 4.'},
+ cial:{t:'Cialdini: עקרונות השכנוע (אתר המחבר)',u:'https://www.influenceatwork.com/7-principles-of-persuasion/',c:'pra',n:'סיכום העקרונות מפי המחבר. העקרונות נשענים על מחקר, אך יעילותם בסטוריז היא השערה לבדיקה. ישמש במודול 6.'}
+};
+const TAGN={off:'רשמי ומאומת',res:'ממצא מחקרי',pra:'פרקטיקה מקצועית',hyp:'השערה לניסוי'};
+const tag=c=>`<span class="tag ${c}">${TAGN[c]}</span>`;
+const cite=ids=>ids.map(i=>`<a href="${SRC[i].u}" target="_blank" rel="noopener">${esc(SRC[i].t.split('.')[0].split(',')[0])}</a>`).join(' · ');
+const ev=(c,text,ids)=>`<div class="ev">${tag(c)} <span>${text}</span>${ids&&ids.length?`<div class="src">מקור: ${cite(ids)}</div>`:''}</div>`;
+
+/* ============ Module 1 content ============ */
+const F=(text,why,o={})=>({text,why,bg:0,...o});
+const LESSONS=[
+{id:'m1l1',n:'1.1',title:'ההחלטה להיכנס: הטבעת נבחרת לפני התוכן',mins:25,
+ opener:'העוקבת שלך מחליטה אם להיכנס לסטורי שלך לפני שראתה פריים אחד ממנו. על סמך מה בדיוק היא מחליטה, ומה מזה נמצא בשליטתך?',
+ theory:`<p>רוב העבודה על סטוריז מתמקדת בפריים הראשון. אבל במגש הסטוריז העוקבת רואה רק תמונת פרופיל, שם וטבעת. התוכן עצמו נסתר. המשמעות: <strong>הפריים הראשון לא יכול להשפיע על החלטת הכניסה מהמגש.</strong> הוא משפיע רק על מה שקורה אחריה.</p>
+ <p>יש שלושה מסלולי כניסה, ולכל אחד פסיכולוגיה אחרת:</p>
+ <ul><li><strong>הקשה במגש.</strong> בחירה פעילה. מה שמניע אותה הוא ניבוי מהזיכרון: מה קיבלתי ממך בפעמים האחרונות.</li>
+ <li><strong>הגעה ברצף.</strong> הסטורי של החשבון הקודם נגמר והיא נחתה אצלך. היא לא בחרה בך כרגע. כאן לפריים הראשון יש תפקיד אחר: להצדיק את ההישארות אצל מי שלא ביקשה להגיע.</li>
+ <li><strong>כניסה מהפרופיל או מהפיד.</strong> כוונה גבוהה יחסית, לרוב אחרי תוכן אחר שלך.</li></ul>
+ <p>ב-Insights שלושת המסלולים מתמזגים למספר אחד. לכן "חשיפת הפריים הראשון" היא מדד של שני דברים שאינם התוכן של אותו פריים: המיקום שלך במגש, והציפייה שהצטברה אצל העוקבות. את שניהם בונים הרצפים הקודמים, לא הנוכחי.</p>
+ <p>מכאן נגזר עיקרון עבודה שמשנה סדרי עדיפויות: <strong>הסוף של הרצף של היום הוא הפתיחה של הרצף של מחר.</strong> מי שסיימה אצלך עם תמורה ברורה מגיעה מחר עם ניבוי גבוה יותר. מי שדילגה החוצה באמצע מעדכנת את הניבוי כלפי מטה.</p>`,
+ mech:`<p>ההחלטה להקיש היא החלטה בתנאי אי-ודאות, והמוח פותר אותה בעזרת ערך צפוי שנלמד מניסיון. שני מנגנונים רלוונטיים:</p>
+ <ul><li><strong>למידה מניסיון.</strong> כל רצף מעדכן את הציפייה. רצף שנתן יותר מהמצופה מעלה אותה, רצף שאכזב מוריד. נעמיק בזה בשיעור 1.4.</li>
+ <li><strong>זיכרון של חוויות.</strong> לפי כלל השיא והסוף, הערכה בדיעבד של חוויה נשענת בעיקר על הרגע העוצמתי ביותר ועל הסיום, ופחות על הממוצע או על האורך.</li></ul>
+ <p>במקביל פועלת המערכת של אינסטגרם: היא מדרגת את המגש לפי תחזיות על ההתנהגות של כל צופה, והתחזיות נשענות על ההתנהגות שלה בעבר מולך. כלומר ההתנהגות של אתמול קובעת גם את הציפייה הפסיכולוגית וגם את המיקום הטכני.</p>`,
+ research:[['off','לפי הפוסט הרשמי של אינסטגרם מ-2023, האותות המרכזיים לדירוג סטוריז הם היסטוריית הצפייה (באיזו תדירות את צופה בסטוריז של החשבון), היסטוריית המעורבות (תגובות, לייקים, הודעות) והקרבה (הסיכוי שאתם חברים או משפחה). כרטיס המערכת של Meta מוסיף שהמערכת מבצעת סדרת תחזיות, ושהמודלים והאותות משתנים לעיתים קרובות.',['ig23','meta']],
+  ['res','כלל השיא והסוף נמצא בניסויים על חוויות אי-נוחות: נבדקים העדיפו לחזור על חוויה ארוכה יותר שהסתיימה מעט טוב יותר. הממצא לא נבדק על צפייה בסטוריז.',['peak']],
+  ['res','מחקר מניעי שימוש באינסטגרם זיהה ארבעה מניעים: מעקב וידע על אחרים, תיעוד, מגניבות ויצירתיות. המניע החזק ביותר היה מעקב אחר אחרים. המחקר עוסק באינסטגרם בכלל ומבוסס דיווח עצמי.',['sheldon']],
+  ['pra','בסיקור של הסבר מ-2025 מדווח ש-Mosseri תיאר את סטוריז כמוצר שנועד לקשר בין חברים, ופחות לגילוי. המשמעות המעשית: סטורי הוא כלי להעמקה עם קהל קיים, לא להגעה לקהל חדש.',['smt25']],
+  ['hyp','סיום חזק של רצף מעלה את שיעור הכניסה לרצף הבא. ההיגיון נשען על כלל השיא והסוף ועל למידה מניסיון, אבל איש לא מדד זאת בסטוריז באופן פומבי. זו השערה שתבדקי בעצמך במשימת השיעור.',[]]],
+ example:{title:'רצף שהסוף שלו בונה את הכניסה של מחר',frames:[
+  F('לקוחה שלחה לי אתמול צילום מסך אחד.\nהוא שינה לנו את כל תוכנית החודש.','פותח פער תוצאה ספציפי. מי שהגיעה ברצף מחשבון אחר מקבלת סיבה מיידית להישאר.',{bg:1}),
+  F('בצילום: 14 פניות בשבוע.\nאף אחת מהן לא מהקהל שתכננו לפנות אליו.','נותן מידע חדש שמעמיק את הפער במקום לסגור אותו. הפריים משרת את הבא אחריו.',{bg:0}),
+  F('היו לנו שתי אפשרויות:\nלהתעקש על התוכנית,\nאו לבנות אותה מחדש סביב מי שבאמת הגיע.','מציג החלטה, לא שיטה. הצופה חושבת יחד איתך על הדילמה, לא לומדת איך לבצע.',{bg:2}),
+  F('בנינו מחדש.\nשלושה ימי עבודה של הצוות, אפס ימי עבודה שלה.','סוגר את הלולאה ונותן תמורה. במקביל מדגים את ערך השירות בלי משפט מכירה אחד.',{bg:0}),
+  F('מחר אראה את הפריים הראשון שהעלינו לה,\nולמה בחרנו דווקא בו.','נוטע סיבה ספציפית לכניסה של מחר. זה הסוף שהעוקבת תזכור כשתראה את הטבעת שלך.',{bg:1,kicker:'מחר'})]},
+ weak:{frames:[F('טיפ מספר 5 להיום:\nתמיד לסיים סטורי בקריאה לפעולה','פריים חמישי ברצף טיפים. אין קשר לפריים הקודם ואין סיבה להגיע לבא.',{bg:3}),F('זהו להיום,\nשיהיה יום מקסים','הסוף הוא הרגע שנחקק. כאן הוא ריק: אין תמורה ואין סיבה לחזור מחר.',{bg:3})],
+  note:'הרצף נגמר בלי שיא ובלי סגירה. לפי ההשערה שלנו, זה הזיכרון שילווה את העוקבת כשתראה את הטבעת שלך מחר. בנוסף, רצף טיפים מחזק בדיוק את התפיסה שאת רוצה לשנות: "באים אליה כדי ללמוד לעשות לבד".'},
+ strong:{frames:[F('בנינו מחדש.\nשלושה ימי עבודה של הצוות, אפס ימי עבודה שלה.','שיא: תוצאה מוחשית שנסגרת.',{bg:0}),F('מחר אראה את הפריים הראשון שהעלינו לה,\nולמה בחרנו דווקא בו.','סוף: ציפייה ספציפית עם מועד.',{bg:1,kicker:'מחר'})],
+  note:'אותו אורך, אבל הסוף עובד פעמיים: הוא סוגר את מה שנפתח ופותח את מה שיבוא. שימי לב שההבטחה למחר מחייבת אותך לקיים. הבטחה שלא מקוימת מלמדת את הקהל להתעלם מההבטחות הבאות.'},
+ ex:{type:'decide',q:'שלושה שבועות ברצף חשיפת הפריים הראשון שלך יורדת בהדרגה. שיעור ההשלמה של הרצפים יציב. מה ההסבר הסביר ביותר, ומה בודקים קודם?',
+  opts:[['הפריים הראשון נחלש. צריך הוקים חזקים יותר.','ההסבר הזה לא מתיישב עם המנגנון. חשיפת הפריים הראשון נמדדת ברגע הכניסה, לפני שהתוכן שלו יכול להשפיע על מי שהקישה במגש. הוק חזק יותר ישפר את המעבר מפריים 1 לפריים 2, לא את מספר הנכנסות. זו הטעות הנפוצה ביותר בקריאת נתוני סטורי.'],
+   ['בעיית כניסה: המיקום במגש או הציפייה המצטברת נשחקו.','ההסבר העקבי ביותר עם הנתונים. שיעור השלמה יציב אומר שמי שנכנסת מקבלת חוויה דומה לקודם, אבל פחות נכנסות. כדאי לבדוק מה השתנה ברצפים שקדמו לירידה: סיומים, תדירות, יחס תוכן מכירתי, הפסקות. חשוב: זה הסבר סביר, לא הוכחה.'],
+   ['שינוי חיצוני: עונתיות, שינוי בהרכב העוקבים או שינוי במערכת.','אי אפשר לשלול. חגים, גל עוקבים חדשים מ-Reel ויראלי שלא פיתחו הרגל צפייה, או שינוי בדירוג יכולים לייצר את אותה תמונה. לכן לפני שמשנים אסטרטגיה בודקים: האם יחס החשיפה לעוקבים ירד, או רק המספר המוחלט? האם הייתה תוספת עוקבים חריגה?']]},
+ task:{goal:'לבסס מדד כניסה אישי ולבדוק את הקשר בין סיום רצף לכניסה לרצף הבא.',hyp:'רצפים שמגיעים אחרי סיום עם תמורה וציפייה ספציפית יקבלו חשיפת פריים ראשון גבוהה יותר מרצפים שמגיעים אחרי סיום סתמי.',
+  steps:['במשך שישה ימים העלי רצף אחד ביום בשעה דומה.','בשלושה ימים מתוכם סיימי בסגירת לולאה ובהבטחה ספציפית למחר. בשלושה האחרים סיימי כרגיל. החליפי לסירוגין.','תעדי ביומן הביצועים: חשיפת פריים ראשון ואחרון של כל רצף, וסוג הסיום של הרצף שקדם לו.'],
+  measure:'חשיפת פריים ראשון חלקי מספר העוקבים באותו יום (שיעור כניסה).',when:'24 שעות אחרי העלאת כל רצף, כשהוא יורד מהאוויר.',
+  read:'שלוש תצפיות מכל סוג אינן מספיקות למסקנה. חפשי כיוון עקבי, לא הפרש בודד. יום בשבוע, שעה ונושא הם משתנים מתערבים. אם הכיוון עקבי, חזרי על הניסוי בשבוע נוסף לפני שתאמצי כלל.'},
+ metrics:['שיעור כניסה: חשיפת פריים ראשון חלקי עוקבים. עקבי אחרי ממוצע נע של שבעה רצפים, לא אחרי רצף בודד.','שיעור השלמה: חשיפת פריים אחרון חלקי חשיפת פריים ראשון.','אין באינסטגרם פילוח בין כניסה מהמגש להגעה ברצף. את זה אי אפשר למדוד, רק להסיק בזהירות.'],
+ reflect:['איזה חלק מהעבודה שלך על סטורי מושקע היום בפריים הראשון, ואיזה בסוף הרצף? מה זה אומר לאור השיעור?','מה העוקבת הוותיקה שלך מנבאת שתקבל כשהיא רואה את הטבעת שלך? האם זה הניבוי שמשרת מכירת שירותי סוכנות?'],
+ summary:['הפריים הראשון לא משפיע על כניסה מהמגש. הוא משפיע על הישארות.','חשיפת הפריים הראשון מודדת מיקום במגש וציפייה מצטברת. שתיהן תוצר של הרצפים הקודמים.','הסוף של היום הוא הפתיחה של מחר: סגרי לולאה ונטעי סיבה ספציפית לחזור.','ירידה בכניסות עם השלמה יציבה מצביעה על בעיית כניסה, לא על בעיית הוק.']},
+
+{id:'m1l2',n:'1.2',title:'להמשיך או לדלג: כלכלת הפריים הבודד',mins:30,
+ opener:'בסטורי, המשך צפייה לא דורש שום פעולה, ודילוג דורש הקשה אחת. אז מה בעצם מודד "שימור" בסטורי, ומה הוא לא מודד?',
+ theory:`<p>בפיד, להמשיך לצפות זו החלטה. בסטורי, הקשה קדימה היא התנועה המוטורית של ברירת המחדל. עוקבת יכולה לעבור עשרה פריימים שלך בארבע שניות, ו-Insights יציג חשיפה מלאה לכל אחד מהם. לכן <strong>חשיפה לפריים אינה קשב לפריים.</strong></p>
+ <p>לכל פריים יש ארבע תוצאות אפשריות, והן שונות מאוד זו מזו:</p>
+ <ul><li><strong>הקשה קדימה.</strong> נשארה ברצף שלך. לא ידוע אם קראה.</li><li><strong>החלקה לסטורי הבא.</strong> עזבה אותך ועברה לחשבון אחר. זו הדחייה האמיתית.</li><li><strong>יציאה.</strong> סגרה את הסטוריז לגמרי. לא תמיד סימן רע: לפעמים זה סוף זמן הגלישה, ולפעמים מעבר לפרופיל שלך.</li><li><strong>הקשה אחורה או החזקה.</strong> חזרה לקרוא או עצרה. האות החיובי היחיד שמעיד על עיבוד בפועל.</li></ul>
+ <p>מכאן שלכל פריים שני תפקידים, ורק שניהם יחד מצדיקים את קיומו: <strong>למסור יחידת מידע אחת, וליצור סיבה לפריים הבא.</strong> פריים שרק מוסר הוא נקודת יציאה. פריים שרק מושך קדימה בלי למסור דבר שוחק אמון.</p>
+ <p>ההחלטה אם לעבד או לדלג מתקבלת בשבריר מהזמן שהפריים מוצג, ונקבעת בעיקר על ידי מחיר העיבוד הנתפס. פריים צפוף משדר "זה ידרוש מאמץ" עוד לפני שנקראה מילה. הפתרון אינו לקצר את המסר אלא לפלח אותו: אותו תוכן, יותר פריימים, רעיון אחד בכל אחד.</p>`,
+ mech:`<p>שלושה מנגנונים מסבירים למה פילוח עובד:</p>
+ <ul><li><strong>עומס קוגניטיבי.</strong> זיכרון העבודה מוגבל. יש עומס שנובע מהתוכן עצמו ויש עומס שנובע מהאופן שבו הוא מוצג. את השני אפשר להפחית בלי לוותר על עומק.</li>
+ <li><strong>שטף עיבוד.</strong> מה שקל לעבד נשפט כנעים יותר וכאמין יותר. ניגודיות, היררכיה ברורה ומשפט קצר אינם קוסמטיקה. הם משפיעים על השיפוט של המסר עצמו.</li>
+ <li><strong>יתירות.</strong> במחקרי למידה, טקסט על המסך שמשכפל מילה במילה את הקריינות פגע בלמידה. בסטורי יש מתח: רבות צופות בלי קול ולכן כתוביות נחוצות. פתרון סביר הוא כיתוב שמתמצת את המשפט ולא משכפל אותו, אבל זה לא נבדק בסטוריז.</li></ul>`,
+ research:[['res','תיאוריית העומס הקוגניטיבי מבחינה בין עומס מהותי של החומר לבין עומס חיצוני שנובע מאופן ההצגה. היא פותחה ונבדקה בהקשר של למידה ופתרון בעיות.',['sweller']],
+  ['res','פילוח לחלקים, הסרת פרטים לא חיוניים, איתות על העיקר והימנעות מיתירות הפחיתו עומס ושיפרו למידה בחומרי מולטימדיה.',['mayer']],
+  ['res','גירויים שקל לעבד מוערכים בחיוב רב יותר. האפקט נמצא במגוון מטלות שיפוט.',['reber']],
+  ['off','אינסטגרם מציגה ב-Insights של סטורי נתוני ניווט ברמת הפריים. הרשימה המדויקת משתנה מעת לעת, ולכן בדקי מה מוצג בחשבון שלך היום ואל תסתמכי על רשימות ישנות.',['meta']],
+  ['hyp','פילוח של פריים צפוף לשלושה פריימים יעלה את שיעור המעבר לפריים הבא ולא יגדיל יציאות. הגיוני לפי המחקר על עומס, אבל ייתכן שאצל הקהל שלך יותר פריימים פירושם יותר נקודות נטישה. זו שאלה אמפירית.',[]]],
+ example:{title:'אותו מסר, רעיון אחד לפריים',frames:[
+  F('רוב העסקים שפונים אלינו\nלא צריכים עוד תוכן.','טענה אחת, מפתיעה, קצרה מספיק כדי להיקרא בזמן ההצגה. יוצרת שאלה: אז מה הם צריכים?',{bg:1}),
+  F('הם צריכים שמישהו יחליט\nמה לא להעלות.','עונה על השאלה של הפריים הקודם ופותחת שאלה חדשה: איך מחליטים?',{bg:0}),
+  F('אצל לקוחה אחת ירדנו\nמ-5 פוסטים בשבוע ל-2.','מעבר מהכללה למקרה. שינוי קצב: מספרים במקום טענה.',{bg:2}),
+  F('מה קרה לפניות שלה\nבחודש שאחרי?','פריים שכל תפקידו למשוך קדימה. מותר, כי שלושת הקודמים מסרו תוכן אמיתי.',{bg:0,stk:'poll',stkText:'מה את מנחשת?',kicker:''}),
+  F('עלו.\nכי כל פוסט קיבל את הזמן שמגיע לו.\nזו העבודה שאנחנו עושות.','סגירה ותמורה, עם מיקום ברור של השירות כהחלטה מקצועית ולא כביצוע טכני.',{bg:1})]},
+ weak:{frames:[F('רוב העסקים שפונים אלינו חושבים שהם צריכים עוד תוכן, אבל בפועל מה שהם צריכים זה שמישהו יחליט בשבילם מה לא להעלות, כי אצל לקוחה אחת שלנו ירדנו מחמישה פוסטים בשבוע לשניים ודווקא אז הפניות עלו, כי כל פוסט קיבל את הזמן והמחשבה שמגיעים לו, וזו בדיוק העבודה שאנחנו עושות בסוכנות אז אם זה מדבר אלייך שלחי הודעה','שלושה רעיונות, סיפור והנעה לפעולה בפריים אחד. המחיר הנתפס גבוה, ולכן הדילוג קורה לפני הקריאה.',{bg:3,long:true})],
+  note:'התוכן טוב. הבעיה היא מחיר העיבוד. אין היררכיה, אין נקודת כניסה לעין, והעוקבת צריכה להחליט אם להשקיע עוד לפני שקיבלה משהו. בנוסף ההנעה לפעולה מגיעה לפני שנבנה רצון.'},
+ strong:{frames:[F('רוב העסקים שפונים אלינו\nלא צריכים עוד תוכן.','כניסה קלה.',{bg:1}),F('הם צריכים שמישהו יחליט\nמה לא להעלות.','תמורה ושאלה חדשה.',{bg:0}),F('אצל לקוחה אחת ירדנו\nמ-5 פוסטים בשבוע ל-2.','הוכחה.',{bg:2})],
+  note:'אותו טקסט בדיוק, מפולח. כל פריים נקרא בזמן ההצגה, וכל אחד משאיר שאלה פתוחה אחת. המחיר: יותר נקודות שבהן אפשר לעזוב. לכן הפילוח חייב לבוא עם סיבה להמשיך בכל פריים.'},
+ ex:{type:'write',q:'פלחי את הפסקה הבאה לשלושה עד חמישה פריימים. בכל פריים רעיון אחד, עד 15 מילים, וכל פריים חוץ מהאחרון צריך להשאיר שאלה פתוחה אחת. אל תוסיפי טיפים או הדרכה.',
+  given:'הרבה בעלות עסקים חושבות שניהול סושיאל זה להעלות פוסטים, אבל העבודה האמיתית היא להבין מה הלקוחות שלהן צריכים לשמוע בכל שלב לפני שהם קונים, ואז לבנות סביב זה תוכנית תוכן, לבדוק מה עבד, ולשנות. כשעושים את זה לבד בין לקוח ללקוח זה תמיד נדחק לסוף היום, ולכן רוב התוכניות שאני רואה נשארות על הנייר.',
+  rubric:'בדקי: האם בכל פריים רעיון אחד בלבד, האם האורך מאפשר קריאה בזמן הצגה של כחמש שניות, האם כל פריים יוצר סיבה להמשיך, האם נשמרה המשמעות, והאם הרצף ממצב שירות שנעשה עבור הלקוחה ולא מלמד אותה לעשות לבד. התייחסי לכל פריים בנפרד והצעי ניסוח חלופי רק לפריים החלש ביותר.'},
+ task:{goal:'לבדוק אם פילוח משפר את המעבר בין פריימים אצל הקהל שלך.',hyp:'גרסה מפולחת של מסר צפוף תציג יחס מעבר גבוה יותר בין הפריים הראשון לשני, בלי עלייה ביציאות.',
+  steps:['בחרי מסר מקצועי שהיית מעלה בדרך כלל בפריים אחד או שניים.','העלי אותו מפולח לארבעה או חמישה פריימים לפי כללי השיעור.','השוו לשלושה רצפים קודמים שלך עם מסר דומה באורכו.'],
+  measure:'יחס מעבר בין פריימים עוקבים (חשיפת פריים חלקי חשיפת הפריים שלפניו), יציאות לכל פריים, הקשות אחורה אם מוצגות.',when:'אחרי 24 שעות.',
+  read:'השוואה לרצפים קודמים אינה ניסוי מבוקר: הנושא, היום והשעה שונים. אם ההבדל גדול ועקבי בשתי חזרות, יש לך אינדיקציה. אם היציאות עלו, ייתכן שהפילוח יצר פריים ביניים ריק.'},
+ metrics:['יחס מעבר בין פריימים: חשיפת פריים n+1 חלקי חשיפת פריים n. חפשי את הפריים שבו היחס נשבר.','יציאות והחלקות לסטורי הבא לכל פריים, אם מוצגות בחשבון שלך.','הקשות אחורה: האות היחיד לעיבוד בפועל. ערך גבוה יכול להעיד גם על פריים שלא הספיקו לקרוא.'],
+ reflect:['באיזה סוג פריימים את נוטה לדחוס: הוכחות, הסברים או הצעות? למה דווקא שם?','אם חשיפה אינה קשב, אילו החלטות קיבלת בעבר על סמך נתוני חשיפה שכדאי לבחון מחדש?'],
+ summary:['חשיפה לפריים אינה קשב לפריים. הקשה קדימה היא ברירת המחדל.','לכל פריים שני תפקידים: למסור יחידה אחת וליצור סיבה לבא.','מחיר העיבוד הנתפס קובע את הדילוג לפני הקריאה. מפלחים, לא מקצרים.','ההקשה אחורה היא האות היחיד לעיבוד בפועל.']},
+
+{id:'m1l3',n:'1.3',title:'סקרנות: פער מידע שאפשר לסגור',mins:30,
+ opener:'מה ההבדל בין סטורי שמעניין אותך בזמן הצפייה לבין סטורי שגורם לך לחכות לפריים הבא? נסי לנסח את ההבדל כמנגנון, לא כתחושה.',
+ theory:`<p>תוכן מעניין מספק תוך כדי צריכה. כל פריים הוא יחידה סגורה: קיבלתי, נהניתי, אפשר ללכת. תוכן שיוצר ציפייה פותח שאלה ספציפית שהתשובה לה מתוזמנת להמשך. ההבדל אינו באיכות התוכן אלא ב<strong>מבנה המידע</strong>.</p>
+ <p>לפי תיאוריית פער המידע, סקרנות היא תחושת חסך שנוצרת כשהקשב מופנה לפער בין מה שאני יודעת למה שאני רוצה לדעת. מכאן נגזרים חמישה תנאים לפער שעובד:</p>
+ <ol><li><strong>יש ידע קודם.</strong> אי אפשר להרגיש פער בתחום שלא יודעים עליו דבר. לכן פתיחה כמו "גיליתי משהו מדהים" חלשה: אין לה במה להיאחז.</li><li><strong>הפער ספציפי.</strong> "מה קרה לפניות אחרי שהורדנו שלושה פוסטים" חזק מ"מה למדנו החודש".</li><li><strong>הפער רלוונטי למטרה שלה.</strong></li><li><strong>הסגירה נראית קרובה ואמינה.</strong> פער שנראה רחוק מדי לא מושך.</li><li><strong>התמורה שווה להבטחה או עולה עליה.</strong> אחרת הפער הבא שלך יקבל הנחה.</li></ol>
+ <p>ועכשיו ההבחנה החשובה לעסק שלך. יש שלושה סוגי פערים, והם מושכים קהלים שונים:</p>
+ <ul><li><strong>פער שיטה:</strong> "איך עושים את זה". מושך את מי שרוצה לעשות לבד.</li><li><strong>פער תוצאה:</strong> "מה קרה בסוף". מושך את מי שמתעניינת בתוצאות.</li><li><strong>פער החלטה:</strong> "מה בחרנו ולמה". מציג שיקול דעת מקצועי, כלומר את הדבר שלקוחת סוכנות קונה.</li></ul>
+ <p>אם רוב הלולאות שלך הן פערי שיטה, את מאמנת את הקהל לחכות להדרכה. זו השערה מרכזית שנבדוק לאורך הקורס: <strong>מעבר מפערי שיטה לפערי תוצאה והחלטה ישנה את סוג הפניות שתקבלי.</strong></p>`,
+ mech:`<p>סקרנות מתנהגת כמו דחף: היא מייצרת אי-נוחות קלה שמידע מסוים פותר. בניסוי שאלות טריוויה, נבדקים היו מוכנים לשלם בזמן המתנה או באסימונים כדי לקבל תשובה לשאלה שסקרנה אותם. לפי אותו מאמר, הסקרנות הייתה גבוהה כשהנבדקים היו בטוחים באופן בינוני בתשובה, ונמוכה כשלא היה להם מושג או כשהיו בטוחים לגמרי.</p>
+ <p>המשמעות המעשית: הפער החזק ביותר הוא זה שהצופה כמעט יכולה לסגור בעצמה. לכן פריים שמזמין ניחוש ("מה את חושבת שקרה?") לפני הסגירה מחזק את הפער: הוא מכריח אותה לגבש ציפייה, והתשובה הופכת לבדיקה של הניחוש שלה.</p>`,
+ research:[['res','סקרנות מתעוררת כשהקשב מופנה לפער בידע, והיא תלויה בידע קודם: ככל שיודעים יותר על נושא, קל יותר לזהות את מה שחסר.',['loew','golman']],
+  ['res','בניסוי טריוויה, סקרנות נקשרה לפעילות באזור מוחי שמעורב בציפייה לתגמול, לנכונות להשקיע משאבים בתשובה, ולזכירה טובה יותר של תשובות מפתיעות כעבור שבוע עד שבועיים.',['kang']],
+  ['res','מצב של סקרנות שיפר גם זכירה של מידע אגבי שהוצג בזמן ההמתנה לתשובה. אפשר להקיש בזהירות: מה שמוצג בין פתיחת לולאה לסגירתה עשוי להיזכר טוב יותר.',['gruber','kidd']],
+  ['pra','מקובל בכתיבה שיווקית לפתוח לולאה בפריים הראשון ולסגור אותה בסוף. זו פרקטיקה נפוצה ולא ממצא שנבדק בסטוריז.',[]],
+  ['hyp','פערי החלטה ותוצאה מושכים פניות של קונות שירות, ופערי שיטה מושכים פניות של לומדות. ההיגיון ברור, אך אין מחקר שבדק זאת. תבדקי זאת במשימת שלוש הפתיחות.',[]]],
+ example:{title:'פער החלטה: הצופה חושבת איתך, לא לומדת ממך',frames:[
+  F('אתמול אמרתי ללקוחה\nלא להעלות את הקמפיין שהיא כבר שילמה על הצילום שלו.','פער החלטה עם מתח: יש מחיר, יש הימור. הצופה יודעת מספיק כדי להרגיש את הפער.',{bg:1}),
+  F('היא שאלה: את בטוחה?\nלא הייתי בטוחה.','פגיעות מדודה שמעלה אמינות. מעמיק את הפער במקום לסגור.',{bg:0}),
+  F('מה היית עושה במקומי?','מזמין ניחוש. הצופה מגבשת ציפייה, והתשובה תהפוך לבדיקה שלה.',{bg:2,stk:'poll',stkText:'מעלה / עוצרת'}),
+  F('עצרנו. הסיבה:\nהקהל שלה עוד לא שמע למה המוצר הזה קיים.','סגירה. התשובה היא שיקול דעת, לא שיטה. אי אפשר ליישם אותה לבד בלי האבחון.',{bg:0}),
+  F('שבועיים של הכנת קהל,\nואז הקמפיין.\nאת ההמשך אראה כשיהיו מספרים.','תמורה, ולולאה חדשה ברמת הסדרה עם הבטחה שאפשר לקיים.',{bg:1})]},
+ weak:{frames:[F('גיליתי משהו מטורף על סטוריז!\nתישארו עד הסוף','פער עמום. אין ידע קודם להיאחז בו, אין ספציפיות, והדרישה "תישארו" מעבירה את המאמץ לצופה.',{bg:3}),F('3 דרכים לשפר את ההוק שלך','פער שיטה. מושך את מי שרוצה ללמוד לעשות לבד.',{bg:3})],
+  note:'שתי בעיות שונות. הראשונה היא פער שלא עומד בתנאים, ולכן הוא חלש אצל כל קהל. השנייה היא פער שעובד היטב, אבל על הקהל הלא נכון למטרה העסקית שלך.'},
+ strong:{frames:[F('אתמול אמרתי ללקוחה\nלא להעלות את הקמפיין שהיא כבר שילמה על הצילום שלו.','ספציפי, עם מחיר ומתח.',{bg:1}),F('מה היית עושה במקומי?','ניחוש לפני סגירה.',{bg:2,stk:'poll',stkText:'מעלה / עוצרת'})],
+  note:'הפער ספציפי, נשען על ידע שיש לכל בעלת עסק, והסגירה שלו היא החלטה מקצועית. מי שמסתקרנת מזה היא מי שמעריכה שיקול דעת, וזה הפרופיל של לקוחת ריטיינר.'},
+ ex:{type:'write',q:'בחרי אירוע אמיתי אחד מהשבוע האחרון בעבודה עם לקוח או בעסק שלך. כתבי לו שלוש פתיחות של פריים אחד: אחת בפער תוצאה, אחת בפער סיבה, אחת בפער החלטה. סמני כל אחת.',
+  rubric:'לכל פתיחה בדקי את חמשת התנאים: ידע קודם, ספציפיות, רלוונטיות, סגירה קרובה ואמינה, ותמורה אפשרית. ציינו איזו פתיחה תמשוך לדעתך קונות שירות ואיזו לומדות, ולמה. אם אחת מהפתיחות היא בפועל פער שיטה בתחפושת, אמרי זאת. הצעי איזו מהשלוש לבדוק ראשונה ומה למדוד.'},
+ task:{goal:'לזהות איזה סוג פער מייצר אצל הקהל שלך המשך צפייה, ואיזה מייצר פניות מהסוג שאת רוצה.',hyp:'פתיחת פער החלטה תניב יחס מעבר דומה לפער שיטה, אבל תגובות שעוסקות בעסק של הכותבת ולא בבקשת הסבר.',
+  steps:['בשלושה ימים רצופים, בשעה דומה, העלי רצף על נושא דומה. בכל יום סוג פתיחה אחר: תוצאה, סיבה, החלטה.','שמרי על אורך דומה ועל אותה הנעה לפעולה בסוף.','תעדי כל תגובה והודעה, וסווגי אותה: בקשת הסבר, שיתוף על העסק שלה, או פנייה עסקית.'],
+  measure:'יחס מעבר מפריים 1 ל-2 ומפריים 2 ל-3, שיעור השלמה, מספר תגובות וסיווג התגובות.',when:'24 שעות אחרי כל רצף. את סיווג התגובות עדכני גם אחרי 48 שעות.',
+  read:'שלושה ימים הם דגימה אחת מכל תנאי. ההבדל בנושא ובשעה יכול להסביר את התוצאה. הממצא המעניין הוא איכותי: סוג התגובות. אם הכיוון מבטיח, חזרי על הניסוי בסדר הפוך.'},
+ metrics:['יחס מעבר 1 ל-2: מדד ישיר לעוצמת הפער בפתיחה.','שיעור השלמה: מדד לכך שהפער נשמר עד הסגירה.','סיווג תגובות: מחייב תיעוד ידני. אינסטגרם לא מסווגת עבורך.'],
+ reflect:['עברי על עשרת הרצפים האחרונים שלך. כמה נפתחו בפער שיטה, כמה בתוצאה, כמה בהחלטה?','איזה ידע קודם יש לבעלת עסק ששוקלת מיקור חוץ, ואיזה פער היא יכולה להרגיש שהלומדת לא מרגישה?'],
+ summary:['תוכן מעניין מספק תוך כדי צריכה. תוכן מצפה פותח שאלה שתשובתה מתוזמנת.','פער עובד כשיש ידע קודם, ספציפיות, רלוונטיות, סגירה קרובה ותמורה.','סוג הפער בוחר את הקהל: שיטה מושכת לומדות, החלטה ותוצאה מושכות קונות.','ניחוש לפני סגירה מחזק את הפער.']},
+
+{id:'m1l4',n:'1.4',title:'דופמין, בזהירות מדעית',mins:25,
+ opener:'כשמישהי אומרת "הסטורי הזה נותן דופמין", מה היא טוענת בפועל? ומה מתוך זה נמדד אי פעם?',
+ theory:`<p>השיח השיווקי על דופמין מערבב שלושה דברים: ממצאים מבוססים במעבדה, הקשות סבירות, וטענות שאין להן בסיס. כמומחית שמלמדת אחרים, כדאי שתדעי להפריד ביניהם.</p>
+ <p><strong>מה מבוסס.</strong> נוירונים דופמינרגיים מגיבים לשגיאת ניבוי: לפער בין התגמול שציפינו לו לבין מה שקיבלנו. תגמול גדול מהצפוי מגביר פעילות, תגמול צפוי לגמרי לא משנה אותה, ותגמול קטן מהצפוי מדכא אותה. זה מנגנון למידה, לא מנגנון הנאה.</p>
+ <p><strong>מה עוד מבוסס.</strong> יש הבחנה בין wanting, הדחף להשיג, לבין liking, ההנאה עצמה. דופמין קשור לראשון. אפשר לרצות מאוד משהו שלא נהנים ממנו.</p>
+ <p><strong>מה לא נמדד.</strong> לא מוכר לי מחקר שמדד שחרור דופמין בזמן צפייה בסטוריז, ולא מחקר שהראה שסוג מסוים של סטורי "מעלה דופמין" יותר מאחר. כל משפט כזה הוא מטפורה.</p>
+ <p>במקום שפת הדופמין, עבדי עם מודל שאפשר לתכנן ולבדוק: <strong>ציפייה, הפרה, עדכון.</strong></p>
+ <ul><li>כל פתיחה יוצרת ציפייה לגבי מה שיתקבל.</li><li>התמורה בפועל יכולה לעלות על הציפייה, להשתוות לה או לרדת ממנה.</li><li>ההפרש מעדכן את הציפייה מהרצף הבא שלך, וזה מחזיר אותנו לשיעור 1.1.</li></ul>
+ <p>שתי מסקנות מעשיות. הראשונה: הוק שמבטיח יותר ממה שהרצף נותן מייצר שגיאת ניבוי שלילית, גם אם הרצף עצמו טוב. עדיף הוק מדויק עם תמורה שעולה עליו. השנייה, והיא קריטית למכירה: <strong>רצייה לצפות אינה רצייה לקנות.</strong> קהל יכול לפתח דחף חזק לצפות בך בלי לפתח אמון מקצועי או כוונת רכישה. נתוני צפייה גבוהים לא מעידים על ביקוש לשירות.</p>`,
+ mech:`<p>שגיאת ניבוי היא אות למידה: היא אומרת למערכת לעדכן את הערך של מה שקדם לתגמול. בהקשר שלנו, מה שקדם הוא הטבעת שלך במגש והפריים הפותח. לכן הפתעה חיובית בסוף רצף עשויה לחזק את הנטייה להיכנס בפעם הבאה, והפתעה שלילית עשויה להחליש אותה.</p>
+ <p>שימי לב לניסוח "עשויה". המנגנון הודגם בבעלי חיים ובמטלות מעבדה עם תגמולים פשוטים. ההקשה לסטוריז הגיונית, אבל היא הקשה.</p>
+ <p>יש לכך גם צד אתי. אפשר לבנות דחף צפייה באמצעות אי-ודאות ומתח בלי לתת ערך. זה מייצר wanting בלי liking: קהל שצופה ומתרעם. מותג שמוכר שירות יקר צריך את ההפך: קהל שמעריך את מה שקיבל.</p>`,
+ research:[['res','נוירונים דופמינרגיים מקודדים את הפער בין תגמול צפוי לתגמול שהתקבל. המחקר המקורי נעשה בקופים עם תגמולים פשוטים, ושוחזר בהמשך בדימות מוחי בבני אדם.',['schultz']],
+  ['res','דופמין מזולימבי מתווך wanting ולא liking. בחולדות שרוקנו מדופמין נשמרו תגובות ההנאה לסוכר.',['berridge']],
+  ['res','סקרנות נקשרה לפעילות במעגלי תגמול ולשיפור בזיכרון, במטלות טריוויה במעבדה.',['kang','gruber']],
+  ['hyp','תמורה שעולה על ההבטחה בסוף רצף מעלה את שיעור הכניסה לרצף הבא. עקבי עם מנגנון שגיאת הניבוי, לא נבדק בסטוריז.',[]],
+  ['hyp','גיוון בפורמט ובתמורה משמר צפייה טוב יותר מתבנית קבועה. ההשערה נשענת על מחקרי התניה שבהם תגמול בלתי צפוי שימר התנהגות, אבל ההקשה לתוכן רחוקה. ייתכן גם ההפך: תבנית קבועה בונה הרגל. נחזור לזה בשיעור 1.5.',[]]],
+ example:{title:'הוק מדויק, תמורה שעולה עליו',frames:[
+  F('שאלה שקיבלתי השבוע:\nכמה זמן לוקח עד שרואים תוצאות מניהול סושיאל?','ציפייה מתונה: תשובה לשאלה מוכרת. ההבטחה קטנה ואפשר לעמוד בה בקלות.',{bg:0}),
+  F('התשובה הכנה: תלוי.\nאבל יש דבר אחד שאפשר לדעת כבר בשבוע השני.','מעלה את הציפייה בצעד מדוד, בלי הגזמה.',{bg:2}),
+  F('אם בשבוע השני הפניות לא השתנו בכמות\nאבל השתנו בניסוח,\nהכיוון נכון.','תמורה שעולה על ההבטחה: קריטריון מקצועי שלא ציפו לו. שגיאת ניבוי חיובית.',{bg:1}),
+  F('ככה נראית פנייה לפני,\nוככה אחרי 14 יום.','הוכחה שמוסיפה תמורה נוספת מעבר למה שהובטח.',{bg:0,kicker:'צילום מסך מטושטש'}),
+  F('את זה אנחנו בודקות אצל כל לקוחה.\nזה הדוח הראשון שהיא מקבלת.','ממקם את התמורה כחלק מהשירות. הצופה לא למדה שיטה, היא ראתה רמת עבודה.',{bg:1})]},
+ weak:{frames:[F('הסוד שאף אחד לא מספר לך\nעל ניהול סושיאל','ציפייה גבוהה מאוד. כמעט כל תמורה תהיה נמוכה ממנה.',{bg:3}),F('צריך עקביות ותוכן איכותי','שגיאת ניבוי שלילית. גם אם זה נכון, זה פחות ממה שהובטח.',{bg:3})],
+  note:'הבעיה אינה ההוק החזק אלא הפער בינו לבין התמורה. ההבטחה הבאה שלך תקבל הנחה. אחרי כמה פעמים כאלה, הוקים חזקים מפסיקים לעבוד אצל הקהל שלך.'},
+ strong:{frames:[F('שאלה שקיבלתי השבוע:\nכמה זמן עד שרואים תוצאות?','ציפייה מתונה.',{bg:0}),F('אם בשבוע השני הפניות השתנו בניסוח,\nהכיוון נכון.','תמורה שעולה על ההבטחה.',{bg:1})],
+  note:'הבטחה קטנה, תמורה גדולה. ייתכן שיחס המעבר מהפריים הראשון יהיה נמוך מזה של הוק מוגזם. השאלה שתבדקי: מה קורה לשיעור הכניסה ולאיכות התגובות לאורך שבועיים.'},
+ ex:{type:'classify',q:'סווגי כל טענה: מבוססת מחקרית, הקשה סבירה שלא נבדקה בסטוריז, או לא נתמכת. אחרי הסיווג יוצג הנימוק.',
+  items:[['דופמין הוא מולקולת העונג, ולכן סטורי טוב נותן לצופה מנת עונג.',2,'לא נתמכת בניסוח הזה. לפי ההבחנה בין wanting ל-liking, דופמין קשור להנעה ולא להנאה.'],
+   ['נוירונים דופמינרגיים מגיבים לפער בין תגמול צפוי לתגמול שהתקבל.',0,'מבוססת. זה ממצא שגיאת הניבוי, שנבדק בבעלי חיים ושוחזר בבני אדם.'],
+   ['סקרנות גבוהה קשורה לזכירה טובה יותר של התשובה.',0,'מבוססת במעבדה, במטלות טריוויה. ההקשה לסטוריז היא צעד נוסף.'],
+   ['תמורה שעולה על ההבטחה בסוף רצף מגדילה את הסיכוי שהצופה תיכנס לרצף הבא.',1,'הקשה סבירה. עקבית עם שגיאת ניבוי ועם כלל השיא והסוף, אך לא נבדקה בסטוריז.'],
+   ['צפייה בסטוריז מעלה את רמת הדופמין באחוז ידוע.',2,'לא נתמכת. לא מוכר מחקר שמדד זאת. מספרים כאלה שמסתובבים ברשת אינם מגובים במקור.'],
+   ['קהל שצופה בך באדיקות הוא קהל שרוצה לקנות ממך.',2,'לא נתמכת. רצייה לצפות אינה רצייה לקנות. זו אחת ההנחות המסוכנות ביותר בתכנון מכירה.']]},
+ task:{goal:'למפות את הפער בין הבטחה לתמורה ברצפים שלך.',hyp:'ברצפים שבהם התמורה עלתה על ההבטחה, שיעור ההשלמה והתגובות יהיו גבוהים יותר, גם אם יחס המעבר מהפריים הראשון נמוך יותר.',
+  steps:['בחרי חמישה רצפים מהשבועיים האחרונים שיש לך נתונים עליהם.','לכל רצף דרגי מ-1 עד 5: כמה גדולה ההבטחה בפתיחה, וכמה גדולה התמורה בסוף. חשבי את ההפרש.','הזיני את הרצפים ליומן הביצועים וכתבי את ההפרש בשדה הנושא.'],
+  measure:'הפרש תמורה פחות הבטחה, מול שיעור השלמה ומספר תגובות.',when:'זו משימת ניתוח לאחור. אין צורך להעלות היום.',
+  read:'הדירוג שלך סובייקטיבי ונעשה כשאת כבר יודעת את התוצאות. זה מקור הטיה. כדי לחזק את הממצא, דרגי את חמשת הרצפים הבאים לפני ההעלאה ובדקי שוב.'},
+ metrics:['הפרש תמורה פחות הבטחה: מדד איכותי שאת מדרגת בעצמך, רצוי לפני ההעלאה.','שיעור השלמה ותגובות, כמדדי תוצאה.','שיעור כניסה לרצף שלמחרת, כמדד לעדכון הציפייה.'],
+ reflect:['באילו תכנים את נוטה להבטיח יותר ממה שאת נותנת? באילו את נותנת יותר ממה שהבטחת?','איפה בתוכן שלך יש צפייה גבוהה בלי אמון מקצועי? מה זה אומר על הדרך מצפייה לרכישה?'],
+ summary:['דופמין קשור לשגיאת ניבוי ולרצייה, לא להנאה. אין מדידות דופמין בסטוריז.','מודל עבודה: ציפייה, הפרה, עדכון.','הוק מדויק עם תמורה שעולה עליו עדיף על הוק מוגזם עם תמורה טובה.','רצייה לצפות אינה רצייה לקנות.']},
+
+{id:'m1l5',n:'1.5',title:'הרגל צפייה: מה חוזר ומה מפעיל אותו',mins:25,
+ opener:'ההרגל של העוקבת שלך הוא לפתוח אינסטגרם ולהקיש על המגש. איזה חלק בהרגל הזה שייך לך, ואיזה חלק לעולם לא יהיה שלך?',
+ theory:`<p>הרגל הוא קשר נלמד בין הקשר לתגובה: ההקשר מופיע, והתגובה מופעלת בלי החלטה. ההקשר של העוקבת שלך הוא רגע פנוי והאפליקציה. התגובה היא פתיחת המגש. <strong>את הרמז הזה אינך יכולה לבעלות.</strong> אינסטגרם מחזיקה בו.</p>
+ <p>מה שכן בשליטתך הם שלושה דברים:</p>
+ <ul><li><strong>המיקום במגש.</strong> נקבע לפי ההתנהגות שלה מולך בעבר. זו לולאה שמחזקת את עצמה: צפייה מקדמת אותך במגש, והמיקום מגדיל את הסיכוי לצפייה. הלולאה פועלת גם בכיוון ההפוך.</li>
+ <li><strong>עקביות התגמול.</strong> הרגל נבנה כשהתגובה מתוגמלת שוב ושוב באותו הקשר. אם רק חלק מהרצפים שלך נותנים תמורה, הניבוי נשאר חלש.</li>
+ <li><strong>פורמט חוזר.</strong> מדור קבוע ביום ובמבנה קבועים יוצר ציפייה ספציפית שאינה תלויה במגש: העוקבת יודעת שביום שלישי יש אצלך משהו מסוים. זו ציפייה ברמת הסדרה, והיא הגרסה הארוכה של הלולאה משיעור 1.3.</li></ul>
+ <p>ויש מלכודת. אפקט החשיפה אומר שחשיפה חוזרת מעלה חיבה, אבל מטא-אנליזה עדכנית מצאה שהקשר הוא בצורת U הפוכה: אחרי נקודה מסוימת עוד חשיפה מורידה. מכאן שיותר סטוריז אינם בהכרח טובים יותר, ושהשאלה הנכונה היא כמה מהם נותנים תמורה.</p>
+ <p>לעסק שלך יש כאן הזדמנות מיוחדת: <strong>מדור קבוע שמציג עבודה עבור לקוחות</strong> משנה בהדרגה את מה שהקהל מצפה לקבל ממך. לא בהכרזה אחת על שירות חדש, אלא בחזרה שבועית שמרגילה את הקהל לראות אותך כמי שעושה ולא רק כמי שמלמדת.</p>`,
+ mech:`<p>הרגלים נבנים לאט. במחקר על הרגלי בריאות, חציון הזמן עד שהתנהגות הפכה לאוטומטית היה 66 יום, עם שונות עצומה בין אנשים ובין התנהגויות. אי אפשר להעביר את המספר הזה לצפייה בסטוריז, אבל הכיוון ברור: מדור חדש צריך שבועות של עקביות לפני שאפשר לשפוט אותו.</p>
+ <p>הרגל גם עמיד למטרות רגעיות: הוא ממשיך לפעול גם כשהמוטיבציה יורדת. לכן קהל עם הרגל צפייה סולח על רצף חלש, וקהל בלי הרגל שופט כל רצף מחדש.</p>`,
+ research:[['res','הרגל הוא קשר בין הקשר לתגובה שמופעל על ידי ההקשר בלי תיווך של מטרה. הקשרים נבנים לאט ואינם משתנים בקלות.',['wood']],
+  ['res','חציון של 66 יום עד להתייצבות האוטומטיות, בטווח של 18 עד 254 יום. המחקר עסק בהרגלי אכילה, שתייה ופעילות גופנית שהמשתתפים בחרו בעצמם.',['lally']],
+  ['res','מטא-אנליזה מצאה שחיבה עולה עם חשיפה חוזרת ואז יורדת. המודלים הקיימים אינם מסבירים היטב את כל הממצאים.',['montoya','zajonc']],
+  ['off','אינסטגרם מדרגת את המגש בין השאר לפי היסטוריית הצפייה של כל צופה בחשבון.',['ig23','meta']],
+  ['pra','לפי סיקור של הצהרת Mosseri, העלאת כמה סטוריז ביום לא אמורה עוד להוריד את החשיפה הכוללת, ובמיוחד לא של הסטורי הראשון. זה לא אומר שכל פריים נוסף ייצפה.',['eng']],
+  ['hyp','מדור שבועי קבוע של עבודה עבור לקוחות ישנה לאורך שישה עד שמונה שבועות את הרכב הפניות. אין לכך ראיה חיצונית. זה ניסוי ארוך שתתחילי בשבוע הראשון ותמדדי לאורך הקורס.',[]],
+  ['hyp','הפסקה של כמה ימים בהעלאה מורידה את המיקום במגש. הגיוני לפי אות היסטוריית הצפייה, אבל אינסטגרם לא פרסמה נתונים על גודל ההשפעה.',[]]],
+ example:{title:'מדור קבוע: "החלטה אחת מהשבוע"',frames:[
+  F('החלטה אחת מהשבוע','שם קבוע וזיהוי חזותי קבוע. העוקבת מזהה את המדור בשבריר שנייה.',{bg:1,kicker:'יום שלישי'}),
+  F('לקוחה: מאמנת כושר, 9,000 עוקבים.\nהשאלה: להמשיך עם Reels יומי או לעצור.','מבנה קבוע: מי, מה השאלה. שטף עיבוד גבוה כי התבנית מוכרת.',{bg:0}),
+  F('מה שראינו בנתונים:\nה-Reels הביאו צפיות.\nהסטוריז הביאו את כל הפניות.','התמורה הקבועה של המדור: מבט לתוך שיקול דעת מקצועי.',{bg:2}),
+  F('ההחלטה: Reel אחד בשבוע,\nושעה ביום על סטורי ותגובות.','סגירה. התוכן משתנה כל שבוע, המבנה לא.',{bg:0}),
+  F('בשבוע הבא:\nלקוחה שרצתה להוריד מחירים.','ציפייה ברמת הסדרה. הרמז לא תלוי במגש.',{bg:1,kicker:'יום שלישי הבא'})]},
+ weak:{frames:[F('היי, מה נשמע?\nקצת מהיום שלי','פתיחה בלי זהות. אין מה לנבא ממנה.',{bg:3}),F('אז היום חשבתי לדבר איתכן על\nכמה דברים שעלו לי','אין מבנה ואין הבטחה. כל רצף נשפט מחדש.',{bg:3})],
+  note:'אין כאן שום דבר שחוזר, ולכן אין מה ללמוד. העוקבת לא יכולה לגבש ציפייה, וההחלטה להיכנס נשענת רק על חיבה כללית אלייך. חיבה היא נכס, אבל היא לא ממקדת את הקהל בשירות.'},
+ strong:{frames:[F('החלטה אחת מהשבוע','זהות קבועה.',{bg:1,kicker:'יום שלישי'}),F('בשבוע הבא:\nלקוחה שרצתה להוריד מחירים.','ציפייה ברמת הסדרה.',{bg:1,kicker:'יום שלישי הבא'})],
+  note:'המדור נותן לקהל משהו לנבא. הוא גם פותר את המתח בין אישי למקצועי: רצפים חופשיים נשארים, והמדור הוא העוגן המקצועי הקבוע.'},
+ ex:{type:'write',q:'תכנני מדור שבועי קבוע שמציג עבודה שנעשית עבור לקוחות, בלי ללמד איך לעשות אותה. כתבי: שם המדור, יום ושעה, המבנה הקבוע של הפריימים, התמורה הקבועה לצופה, ואיך המדור נגמר כל שבוע.',
+  rubric:'בדקי: האם התמורה לצופה ברורה גם למי שלא תקנה לעולם, האם המבנה מציג שיקול דעת ותוצאה ולא שיטה, האם אפשר להתמיד בו שמונה שבועות עם החומר שיש לה, האם הסיום יוצר ציפייה לשבוע הבא, ואיזה סיכון יש בו לקהילה הקיימת שהגיעה כדי ללמוד. הצעי שינוי אחד שיקטין את הסיכון הזה.'},
+ task:{goal:'להשיק מדור קבוע ולהתחיל למדוד את השפעתו לאורך זמן.',hyp:'אחרי ארבע חזרות, שיעור הכניסה בימי המדור יעלה על הממוצע של שאר הימים, וחלק מהפניות יזכירו את המדור.',
+  steps:['העלי את המהדורה הראשונה של המדור שתכננת בתרגיל.','קבעי ביומן שלך את שבע המהדורות הבאות.','סמני ביומן הביצועים כל רצף של המדור במטרה "מדור קבוע".'],
+  measure:'שיעור כניסה ושיעור השלמה בימי המדור מול ימים אחרים, ומספר הפניות שמזכירות את המדור.',when:'אחרי כל מהדורה. השוואה ראשונה רק אחרי ארבע מהדורות.',
+  read:'מהדורה אחת לא אומרת דבר. הרגל נבנה בשבועות. אם אחרי שש מהדורות אין שום שינוי בכניסה או בפניות, שני את המבנה ולא את התדירות.'},
+ metrics:['שיעור כניסה בימי המדור מול ממוצע שאר הימים.','מספר פניות שמזכירות את המדור או לקוחות. מחייב תיעוד ידני.','מספר הרצפים בשבוע שנותנים תמורה ברורה חלקי סך הרצפים.'],
+ reflect:['איזה חלק מהרצפים שלך בשבוע טיפוסי נותן תמורה ברורה? מה היה קורה אם היית מעלה פחות?','מה הקהל שלך למד לצפות ממך בשנתיים האחרונות, ומה יידרש כדי שילמד משהו נוסף?'],
+ summary:['את הרמז לפתיחת האפליקציה אינך יכולה לבעלות. את המיקום במגש, עקביות התגמול והפורמט החוזר כן.','הרגל נבנה בשבועות של עקביות. מדור שופטים אחרי ארבע עד שש מהדורות.','חשיפה חוזרת מעלה חיבה עד נקודה מסוימת ואז מורידה.','מדור קבוע של עבודה עבור לקוחות הוא הדרך ההדרגתית לשנות את מה שהקהל מצפה לקבל ממך.']}
+];
+const LMAP=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+
+const MODULES=[
+ ['הפסיכולוגיה של הצפייה','למה נכנסים, למה ממשיכים, מה בונה הרגל. חמישה שיעורים מלאים.',true],
+ ['האלגוריתם והחשיפה','דירוג סטוריז לפי המקורות הרשמיים, מיתוסים מול עובדות, בעיית הפצה מול בעיית תוכן, תדירות ותזמון.'],
+ ['סטוריטלינג וניהול קשב','פתיחות, לולאות, מתח, שינויי קצב, חשיפה הדרגתית, מעבר מאישי למקצועי.'],
+ ['אינטימיות, אמון וקשר','קשר פארא-חברתי, חשיפה עצמית הדרגתית, פגיעות מול חשיפת יתר, חיבה מול אמון מקצועי.'],
+ ['אמנות ההנעה לפעולה','חיכוך, רמת מוכנות, מחויבות הדרגתית, מעבר משיחה למכירה, ספריית CTA מלאה.'],
+ ['פסיכולוגיית מכירה','תפיסת ערך, סיכון נתפס, הוכחה חברתית, הצדקת מחיר, דחיפות אמיתית, מכירה אתית.'],
+ ['קופירייטינג מתקדם לסטורי','עשרה סוגי פריימים מכירתיים, דוגמאות חלשות וחזקות, תרגול כתיבה.'],
+ ['משפכי מכירה בסטורי','רצפים לפי שלב מודעות, הודעות פרטיות, ManyChat, דפי נחיתה, שיחות התאמה.'],
+ ['מכירת שירותים יקרים','מכירת תוצאה ושקט במקום הדרכה, הצגת עבודות לקוחות ותהליכים.'],
+ ['השקות ומכירה מתמשכת','בניית ביקוש מוקדם, מסגרות ליום, שלושה ימים, שבוע ושבועיים, מכירה בלי שחיקה.'],
+ ['מדידה ואופטימיזציה','מה זמין באינסטגרם ומה מחייב תיעוד, שיטת ניסויים, מתאם מול סיבתיות.'],
+ ['שיטת הסטורי האישית שלך','עקרונות, סוגי רצפים, שגרת מכירה, מערכת שבועית, מתודולוגיה ללקוחות הסוכנות.']];
+
+/* ============ 30-day plan: week 1 ============ */
+const DAYS=[
+ {d:1,core:true,title:'קו בסיס: שבעת הרצפים האחרונים',lesson:'אי אפשר לדעת אם משהו השתפר בלי נקודת התחלה. קו הבסיס צריך לבוא מנתונים שנאספו לפני שהתחלת לשנות את ההתנהגות שלך.',goal:'להקים תקופת בסיס ביומן הביצועים.',hyp:'אין השערה. זו מדידה.',steps:'הזיני ליומן הביצועים את שבעת הרצפים האחרונים שיש לך עליהם נתונים, וסמני אותם כתקופת בסיס. אם אין נתונים שמורים, הזיני את מה שיש וכתבי מה חסר.',measure:'חשיפת פריים ראשון ואחרון, מספר פריימים, תגובות, הודעות ופניות עסקיות.',when:'היום. אין העלאה.',read:'אל תפרשי עדיין. שבעה רצפים הם התחלה של קו בסיס, לא ממוצע יציב.',next:'אם חסרים נתונים על הודעות ופניות, התחילי לתעד אותם ידנית מהיום.',post:false},
+ {d:2,core:true,title:'פתיחה בפער תוצאה',lesson:'פער תוצאה שואל "מה קרה בסוף". הוא נשען על ידע קודם של הצופה ועל מספר או אירוע ספציפי. ראי שיעור 1.3.',goal:'לבדוק את הראשונה משלוש דרכי פתיחה.',hyp:'פער תוצאה ספציפי יניב יחס מעבר מפריים 1 ל-2 גבוה מהממוצע שלך בתקופת הבסיס.',steps:'העלי רצף של ארבעה עד שישה פריימים על אירוע אמיתי מהעבודה, שנפתח בפער תוצאה. סיימי בסגירה ברורה. שמרי את השעה והאורך לשני הימים הבאים.',measure:'חשיפה לכל פריים, תגובות, סיווג התגובות.',when:'24 שעות אחרי ההעלאה.',read:'יום אחד הוא תצפית אחת. רשמי את המספרים והמתיני להשוואה.',next:'מחר אותו מבנה עם פער סיבה.',post:true},
+ {d:3,core:false,title:'פתיחה בפער סיבה',lesson:'פער סיבה שואל "למה זה קרה". הוא חזק כשהתוצאה כבר ידועה ומפתיעה.',goal:'לבדוק את דרך הפתיחה השנייה בתנאים דומים.',hyp:'פער סיבה יניב שיעור השלמה גבוה יותר מפער תוצאה, כי הסגירה שלו מגיעה רק בסוף.',steps:'אותה שעה, אותו אורך, נושא קרוב. פתחי בתוצאה מפתיעה והבטיחי את הסיבה.',measure:'כמו אתמול.',when:'24 שעות אחרי ההעלאה.',read:'השוו בזהירות לאתמול. הנושא שונה, וזה משתנה מתערב.',next:'מחר פער החלטה.',post:true},
+ {d:4,core:true,title:'פתיחה בפער החלטה',lesson:'פער החלטה שואל "מה בחרנו ולמה". הוא מציג שיקול דעת מקצועי, כלומר את מה שלקוחת סוכנות קונה.',goal:'להשלים את ההשוואה ולבחון את סוג התגובות.',hyp:'פער החלטה יניב תגובות שעוסקות בעסק של הכותבת יותר מבקשות הסבר.',steps:'אותה שעה ואורך. פתחי בדילמה אמיתית מעבודה עם לקוח, הזמיני ניחוש בפריים השלישי, וסגרי בהחלטה ובנימוק.',measure:'כמו בימים הקודמים, ובנוסף סיווג כל תגובה: בקשת הסבר, שיתוף על העסק שלה, פנייה עסקית.',when:'24 ו-48 שעות אחרי ההעלאה.',read:'השוו את שלושת הימים. הממצא החשוב הוא סוג התגובות, לא הכמות. שלוש תצפיות אינן הוכחה.',next:'אם סוג אחד בולט, חזרי עליו בשבוע הבא בסדר ימים אחר.',post:true},
+ {d:5,core:false,title:'פילוח מסר צפוף',lesson:'מחיר העיבוד הנתפס קובע את הדילוג לפני הקריאה. מפלחים, לא מקצרים. ראי שיעור 1.2.',goal:'לבדוק אם פילוח משפר מעבר בין פריימים.',hyp:'גרסה מפולחת תציג יחס מעבר גבוה יותר בין הפריים הראשון לשני, בלי עלייה ביציאות.',steps:'קחי מסר מקצועי שהיית מעלה בפריים אחד ופלחי אותו לארבעה או חמישה פריימים. השתמשי בתרגיל של שיעור 1.2 כטיוטה.',measure:'חשיפה לכל פריים, יציאות והקשות אחורה אם מוצגות.',when:'24 שעות אחרי ההעלאה.',read:'השוו לרצפי הבסיס עם מסר דומה. חפשי את הפריים שבו היחס נשבר.',next:'שכתבי את הפריים שבו נשבר היחס ונסי שוב בשבוע הבא.',post:true},
+ {d:6,core:true,title:'מדור קבוע: מהדורה ראשונה',lesson:'מדור קבוע נותן לקהל משהו לנבא ומשנה בהדרגה את מה שהוא מצפה לקבל ממך. ראי שיעור 1.5.',goal:'להשיק את המדור ולהתחיל ניסוי ארוך.',hyp:'אחרי ארבע מהדורות שיעור הכניסה בימי המדור יעלה על שאר הימים.',steps:'העלי את המהדורה הראשונה של המדור שתכננת. סיימי בהבטחה ספציפית למהדורה הבאה, וקבעי אותה ביומן.',measure:'חשיפת פריים ראשון ואחרון, תגובות, פניות שמזכירות לקוחות או את המדור.',when:'24 שעות אחרי ההעלאה, ושוב אחרי כל מהדורה.',read:'אל תשפטי אחרי מהדורה אחת.',next:'המהדורה הבאה בעוד שבוע, באותו יום ובאותה שעה.',post:true},
+ {d:7,core:true,title:'סיכום שבוע ופגישת מנטורינג',lesson:'למידה מניסויים דורשת עצירה: מה ציפיתי, מה קרה, מה אני משנה. בלי השלב הזה נשארים עם רשמים.',goal:'לסכם את השבוע ולבחור ניסוי אחד לשבוע הבא.',hyp:'אין השערה.',steps:'עדכני את כל הנתונים שחסרים בימים 2 עד 6, ואז פתחי את פגישת הסיכום למטה.',measure:'אין מדידה חדשה.',when:'היום.',read:'חפשי דפוס אחד שחוזר, לא רשימת מסקנות.',next:'הניסוי שתבחרי ייכנס לשבוע 2.',post:false}];
+const WEEKS=[['שבוע 2','אמון וסמכות בלי שיעור, מקרה בוחן של לקוח ללא הדרכה, רצף אישי שמוביל למסר מקצועי.'],['שבוע 3','הנעות לפעולה: שתי גרסאות בתנאים דומים, רצף שמטרתו הודעות פרטיות, יצירת ביקוש לפני הצגת שירות.'],['שבוע 4','מכירה: שינוי תפיסה לשירות סוכנות, התנגדות מחיר בלי הנחה, רצף שמסתיים בשיחת התאמה, ניתוח רצף שלא הצליח.']];
+
+/* ============ templates ============ */
+const TEMPLATES=[
+ ['פתיחה','פער תוצאה','[פעולה ספציפית שעשינו] אצל [סוג לקוח]. מה קרה ל[מדד] בחודש שאחרי?','pra'],
+ ['פתיחה','פער סיבה','[תוצאה מפתיעה עם מספר]. הסיבה היא לא מה שחשבנו.','pra'],
+ ['פתיחה','פער החלטה','אתמול אמרתי ללקוחה [המלצה שנוגדת את הציפייה]. היא שאלה אם אני בטוחה.','hyp'],
+ ['פתיחה','שאלה שהתקבלה','שאלה שקיבלתי השבוע: [שאלה אמיתית]. התשובה הכנה מתחילה ב"תלוי", אבל יש דבר אחד שאפשר לדעת.','pra'],
+ ['ביניים','הזמנת ניחוש','מה היית עושה במקומי? [סקר עם שתי אפשרויות אמיתיות]','hyp'],
+ ['ביניים','מעבר מהכללה למקרה','אצל לקוחה אחת זה נראה כך: [מספר לפני], [מספר אחרי].','pra'],
+ ['סיום','סגירה וציפייה','[סגירת הלולאה במשפט אחד]. מחר אראה [דבר ספציפי אחד], ולמה בחרנו בו.','hyp'],
+ ['סיום','מיקום השירות','את זה אנחנו בודקות אצל כל לקוחה. זה [התוצר הקונקרטי] שהיא מקבלת.','hyp'],
+ ['מדור','מבנה מדור שבועי','שם קבוע, מי הלקוח, מה השאלה, מה ראינו בנתונים, מה הוחלט, מה בשבוע הבא.','hyp']];
+
+/* ============ personas ============ */
+const PERSONAS={learner:'עצמאית שרוצה ללמוד אינסטגרם ולעשות הכול בעצמה',outsourcer:'בעלת עסק ששוקלת להוציא את השיווק למיקור חוץ',veteran:'עוקבת ותיקה שאוהבת את התוכן האישי',premium:'לקוחה פוטנציאלית ששוקלת שירות יקר',skeptic:'עוקבת סקפטית',first:'אדם שנחשף אלייך לראשונה'};
+
+/* ============ diagnostic ============ */
+const DQ=[
+ ['use','איך את משתמשת היום בסטורי?','כמה רצפים בשבוע, באילו שעות, כמה פריימים בממוצע, מה הפורמטים הקבועים שלך.'],
+ ['percep','איך הקהל שלך תופס אותך?','אם היית שואלת עשר עוקבות "מה היא עושה", מה היו עונות? על מה את מבססת את זה?'],
+ ['offer','מה את מוכרת ולמי?','פרטי את השירותים, טווחי מחיר, ומי הלקוחה הטיפוסית של כל אחד.'],
+ ['comfort','מה את מרגישה בנוח לשתף, ומה לא?','אישי, עסקי, מספרים, לקוחות, כישלונות.'],
+ ['block','מה עוצר אותך מלמכור בסטורי?','נסי לתאר את הרגע המדויק שבו את מוותרת על פריים מכירתי.'],
+ ['wins','אילו רצפים הצליחו בעבר?','תארי שניים או שלושה. מה הייתה ההצלחה: צפיות, תגובות או כסף?'],
+ ['cta','איך את מניעה לפעולה היום?','מה הניסוחים הקבועים שלך, ולאן הם מובילים.'],
+ ['obj','אילו התנגדויות חוזרות בשיחות המכירה?','במילים של הלקוחות, לא בפרשנות שלך.'],
+ ['inq','איך נראות הפניות שאת מקבלת?','מה הן מבקשות, באיזה ניסוח, וכמה מהן מתאימות לשירותי הסוכנות.'],
+ ['goals','מהן המטרות העסקיות ל-90 הימים הקרובים?','מספרים אם אפשר: לקוחות ריטיינר, הכנסה, סוג לקוח.'],
+ ['time','כמה זמן ביום ריאלי להקדיש ליישום?','וכמה ימים בשבוע.']];
+
+/* ============ routing + nav ============ */
+const NAV=[['home','דשבורד'],['diagnostic','אבחון אישי'],['map','מפת הקורס'],['lesson-m1l1','מודול 1'],['lab','Story Lab'],['plan','תוכנית 30 יום'],['performance','ביצועים'],['notebook','מחברת ויומן'],['library','תבניות ומקורות'],['data','נתונים וגיבוי']];
+function route(){return(location.hash||'#home').slice(1)||'home'}
+function go(r){if(route()===r)render();else location.hash=r}
+window.addEventListener('hashchange',render);
+const PLAYERS={};let pc=0;
+function playerSlot(frames,notes=true){const id='p'+(++pc);PLAYERS[id]={frames,i:0,notes};return`<div class="player" data-player="${id}"></div>`}
+function stk(f){if(!f.stk||f.stk==='none')return'';const t=esc(f.stkText||'');if(f.stk==='poll'){const[a,b]=(f.stkText||'כן / לא').split('/');return`<div class="ph-stk">סקר<small><b>${esc((a||'').trim())}</b><b>${esc((b||'').trim())}</b></small></div>`}if(f.stk==='question')return`<div class="ph-stk">${t||'שאלי אותי'}<small><b>הקלידי תשובה</b></small></div>`;if(f.stk==='link')return`<div class="ph-stk link">${t||'לפרטים'}</div>`;if(f.stk==='dm')return`<div class="ph-stk">שלחי לי בהודעה: ${t||'מילת קוד'}</div>`;return''}
+function phoneHTML(frames,i){const f=frames[i]||{text:''};return`<div class="phone"><div class="ph-screen bg${f.bg||0}"><div class="ph-bars">${frames.map((_,k)=>`<i class="${k<i?'done':k===i?'cur':''}"></i>`).join('')}</div><div class="ph-head"><span class="ph-av"></span><b>החשבון שלך</b><span>${i+1}/${frames.length}</span></div><div class="ph-body">${f.kicker?`<div class="ph-kicker">${esc(f.kicker)}</div>`:''}<div class="ph-text${f.long||String(f.text).length>170?' long':''}">${esc(f.text)}</div>${stk(f)}</div></div><button class="ph-tap prev" type="button" data-pl="prev" aria-label="הפריים הקודם"></button><button class="ph-tap next" type="button" data-pl="next" aria-label="הפריים הבא"></button></div>`}
+function drawPlayer(el){const p=PLAYERS[el.dataset.player];if(!p)return;const f=p.frames[p.i]||{};el.innerHTML=phoneHTML(p.frames,p.i)+`<div class="why"><div class="k">פריים ${p.i+1} מתוך ${p.frames.length}</div>${p.notes&&f.why?`<p>${esc(f.why)}</p>`:''}<div class="row"><button class="btn sm ghost" type="button" data-pl="prev">הקודם</button><button class="btn sm" type="button" data-pl="next">הבא</button></div><p class="hint">אפשר גם להקיש על צידי המסך, כמו באינסטגרם.</p></div>`}
+
+/* ============ views ============ */
+function lessonState(id){if(!S.lessons[id])S.lessons[id]={};return S.lessons[id]}
+function progress(){const done=LESSONS.filter(l=>S.lessons[l.id]&&S.lessons[l.id].done).length;const days=DAYS.filter(d=>S.plan.days[d.d]&&S.plan.days[d.d].done).length;return{done,days}}
+function vHome(){const p=progress(),pr=S.diag.profile;const nextL=LESSONS.find(l=>!(S.lessons[l.id]&&S.lessons[l.id].done));const nextD=DAYS.find(d=>!(S.plan.days[d.d]&&S.plan.days[d.d].done));
+ const pending=DAYS.filter(d=>{const s=S.plan.days[d.d];return s&&s.postedAt&&!s.updated24&&Date.now()-s.postedAt>864e5});
+ return`<div class="stack"><div><div class="eyebrow">הדשבורד שלך</div><h1>להבין קהל, לבנות רצף, להניע לפעולה</h1><p class="lede">המטרה אינה לסיים קורס. המטרה היא יכולת שיטתית ומדידה. כל מה שאת כותבת כאן נשמר.</p></div>
+ ${!S.diag.done?`<div class="card key"><h3>התחילי באבחון</h3><p>הקורס מותאם לתשובות שלך. בלי האבחון המנטור עובד בלי הקשר, והמשוב יהיה כללי יותר.</p><a class="btn acc" href="#diagnostic">לשאלון האבחון</a> <a class="btn ghost" href="#lesson-m1l1">לדלג ישר לשיעור הראשון</a></div>`:''}
+ ${pending.length?`<div class="card key"><h3>עברו 24 שעות</h3><p>הגיע הזמן לעדכן נתונים עבור: ${pending.map(d=>'יום '+d.d).join(', ')}.</p><a class="btn" href="#plan">לעדכון הנתונים</a></div>`:''}
+ <div class="grid"><div class="card kpi"><b>${p.done}/${LESSONS.length}</b><span>שיעורי מודול 1 שהושלמו</span><div class="bar" style="margin-top:10px"><i style="width:${p.done/LESSONS.length*100}%"></i></div></div>
+ <div class="card kpi"><b>${p.days}/7</b><span>משימות שבוע 1</span><div class="bar" style="margin-top:10px"><i style="width:${p.days/7*100}%"></i></div></div>
+ <div class="card kpi"><b>${S.perf.entries.length}</b><span>רצפים ביומן הביצועים</span></div>
+ <div class="card kpi"><b>${S.notes.length}</b><span>תובנות במחברת</span></div></div>
+ <div class="grid"><div class="card"><div class="eyebrow">השיעור הבא</div>${nextL?`<h3>${nextL.n} ${esc(nextL.title)}</h3><p class="hint">כ-${nextL.mins} דקות, כולל תרגיל.</p><a class="btn" href="#lesson-${nextL.id}">לשיעור</a>`:'<h3>מודול 1 הושלם</h3><p>המשיכי ביישום ובמעבדה. מודול 2 ייפתח בהרחבה הבאה.</p>'}</div>
+ <div class="card"><div class="eyebrow">המשימה הבאה</div>${nextD?`<h3>יום ${nextD.d}: ${esc(nextD.title)}</h3><p class="hint">${esc(nextD.goal)}</p><a class="btn" href="#plan">למשימה</a>`:'<h3>שבוע 1 הושלם</h3>'}</div></div>
+ ${pr?`<div class="card"><div class="eyebrow">פרופיל הפתיחה שלך</div><div class="grid">${[['חוזקות',pr.strengths],['פערים',pr.gaps],['צווארי בקבוק',pr.bottlenecks],['הזדמנויות',pr.opportunities]].map(([t,a])=>`<div><h4>${t}</h4><ul>${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>${pr.note?`<p><strong>הערת המנטור:</strong> ${esc(pr.note)}</p>`:''}${pr.unknowns&&pr.unknowns.length?`<p class="hint">מה לא ידוע עדיין: ${esc(pr.unknowns.join('; '))}</p>`:''}</div>`:''}
+ ${S.journal.patterns?`<div class="card"><div class="eyebrow">דפוסים שזוהו ביומן הלמידה</div><div>${md(S.journal.patterns)}</div></div>`:''}
+ <div class="card flat"><h3>מה בנוי ומה בדרך</h3><p>בגרסה הזו פעילים: אבחון אישי, מודול 1 המלא, Story Lab, שבוע 1 מתוכנית 30 הימים, יומן ביצועים, מחברת, תבניות ומקורות. מודולים 2 עד 12, שבועות 2 עד 4 ופרויקט הגמר מופיעים במפת הקורס כמתווה בלבד, והם לא מוצגים כשיעורים גמורים. ההתקדמות שלך תישמר כשיתווספו.</p></div></div>`}
+
+function vDiag(){const d=S.diag,m=d.mix;
+ return`<div class="stack"><div><div class="eyebrow">לפני שמתחילים</div><h1>אבחון אישי</h1><p class="lede">ענו במילים שלך, בפירוט שנוח לך. מה שלא ידוע לך, כתבי שלא ידוע. הפרופיל ייבנה רק ממה שתזיני.</p></div>
+ <div class="card">${DQ.map(([k,q,h])=>`<div class="field"><label for="dq-${k}">${q}</label><textarea id="dq-${k}" data-bind="diag.a.${k}" placeholder="${esc(h)}">${esc(d.a[k]||'')}</textarea></div>`).join('')}
+ <div class="field"><label>היחס הנוכחי בין סוגי התוכן בסטורי (הערכה שלך, באחוזים)</label><div class="grid">${[['personal','אישי'],['pro','מקצועי'],['sales','מכירתי']].map(([k,t])=>`<div><label for="mix-${k}" class="hint">${t}</label><input id="mix-${k}" type="number" min="0" max="100" data-bind="diag.mix.${k}" data-num="1" value="${esc(m[k])}"></div>`).join('')}</div><p class="hint" id="mixsum">סך הכול: ${(+m.personal||0)+(+m.pro||0)+(+m.sales||0)}%</p></div>
+ <div class="field"><label for="dq-mat">חומרים בטקסט (לא חובה)</label><textarea id="dq-mat" data-bind="diag.materials" placeholder="הדביקי כאן נתוני Insights, התכתבויות אנונימיות, רצפי מכירה קודמים, קטעים מתיק המותג או מהאסטרטגיה. הסירי שמות ופרטים מזהים.">${esc(d.materials||'')}</textarea></div>
+ <div class="field needs-ai"><label for="dq-img">צילומי מסך של סטוריז או Insights (לא חובה)</label><input id="dq-img" type="file" accept="image/*" multiple data-up="diag"><p class="hint" id="up-diag">${imgLimit?`עד ${imgLimit} תמונות. התמונות נשלחות לניתוח בלבד ואינן נשמרות.`:'העלאת תמונות אינה זמינה בתצוגה הזו. אפשר לתאר את הסטוריז בטקסט.'}</p></div>
+ <div class="row"><button class="btn acc needs-ai" type="button" data-act="diag-run">בני את פרופיל הפתיחה שלי</button><button class="btn ghost" type="button" data-act="diag-skip">סמני את האבחון כהושלם בלי ניתוח</button></div>
+ <p class="hint ai-off">המנטור אינו זמין בתצוגה הזו, ולכן לא ייבנה פרופיל אוטומטי. התשובות שלך נשמרות וישמשו כשהוא יהיה זמין.</p>
+ <div class="ai" id="diag-out"></div></div>
+ ${d.profile?`<div class="card"><h3>הפרופיל שנבנה</h3><p>מוצג בדשבורד ומוזן לכל משוב שתקבלי. אפשר לבנות אותו מחדש בכל עת אחרי עדכון התשובות.</p><a class="btn" href="#home">לדשבורד</a> <a class="btn acc" href="#lesson-m1l1">לשיעור הראשון</a></div>`:''}</div>`}
+
+function vMap(){return`<div class="stack"><div><div class="eyebrow">ארכיטקטורת הלמידה</div><h1>מפת הקורס</h1><p class="lede">שנים עשר מודולים, מעבדה אחת, תוכנית יישום ופרויקט גמר. העומק קודם לכמות, ולכן מודולים נפתחים רק כשהם כתובים במלואם.</p></div>
+ ${MODULES.map(([t,dsc,live],i)=>`<div class="card${live?' key':''}"><div class="row"><h3 style="flex:1">מודול ${i+1}: ${t}</h3>${live?`<span class="pill">${progress().done}/${LESSONS.length} שיעורים</span>`:'<span class="pill lock">מתווה בלבד, ייפתח בהרחבה הבאה</span>'}</div><p>${dsc}</p>${live?`<div class="stack" style="gap:6px">${LESSONS.map(l=>`<div class="row"><a href="#lesson-${l.id}" style="flex:1">${l.n} ${esc(l.title)}</a>${S.lessons[l.id]&&S.lessons[l.id].done?'<span class="pill done">הושלם</span>':`<span class="hint">${l.mins} דקות</span>`}</div>`).join('')}</div>`:''}</div>`).join('')}
+ <div class="card"><div class="row"><h3 style="flex:1">פרויקט הגמר: מהלך מכירה מלא לשירות אמיתי</h3><span class="pill lock">ייפתח אחרי מודול 10</span></div><p>הגדרת קהל, אבחון מודעות והתנגדויות, חימום, יצירת ביקוש, הצגת השירות, הוכחות, טיפול בהתנגדויות, הנעות לפעולה, שיחות מכירה ומדידה. הנתונים שתאספי ביומן הביצועים מהיום ישמשו בסיס לניתוח.</p></div></div>`}
+
+function framesDuo(l){return`<div class="duo"><div><h4>גרסה חלשה</h4>${playerSlot(l.weak.frames)}<p style="margin-top:12px">${l.weak.note}</p></div><div><h4>גרסה חזקה</h4>${playerSlot(l.strong.frames)}<p style="margin-top:12px">${l.strong.note}</p></div></div>`}
+function exHTML(l,st){const e=l.ex,base='lessons.'+l.id;
+ if(e.type==='decide'){const sel=st.exSel;return`<p><strong>${e.q}</strong></p><div class="field"><label for="ex-why">קודם כתבי את הנימוק שלך. האפשרויות ייפתחו אחרי 60 תווים לפחות.</label><textarea id="ex-why" data-bind="${base}.exText" data-rerender="60">${esc(st.exText||'')}</textarea></div>
+  ${(st.exText||'').length>=60?e.opts.map((o,i)=>`<button type="button" class="opt${sel===i?' sel':''}" data-act="ex-opt" data-i="${i}">${o[0]}</button>${sel!=null?`<div class="ev"><p>${o[1]}</p></div>`:''}`).join(''):''}
+  ${sel!=null?`<button class="btn needs-ai" type="button" data-act="ex-fb">קבלי משוב על הנימוק שלי</button>`:''}`}
+ if(e.type==='classify'){const a=st.exCls||{};const all=e.items.every((_,i)=>a[i]!=null);const labels=['מבוססת מחקרית','הקשה סבירה, לא נבדקה בסטוריז','לא נתמכת'];
+  return`<p><strong>${e.q}</strong></p>${e.items.map((it,i)=>`<div class="card flat" style="margin-bottom:10px"><p>${it[0]}</p><div class="chips">${labels.map((t,k)=>`<button type="button" class="chip${a[i]===k?' on':''}" data-act="ex-cls" data-i="${i}" data-k="${k}">${t}</button>`).join('')}</div>${all?`<p class="hint" style="margin-top:8px"><strong>${a[i]===it[1]?'סיווגת כמו הניתוח שלנו.':'הסיווג שלנו: '+labels[it[1]]+'.'}</strong> ${it[2]}</p>`:''}</div>`).join('')}
+  ${all?`<p>התאמה: ${e.items.filter((it,i)=>a[i]===it[1]).length} מתוך ${e.items.length}. הסיווג שלנו אינו האמת היחידה. אם את חולקת על אחד מהם, כתבי למה במחברת.</p>`:'<p class="hint">הנימוקים יוצגו אחרי שתסווגי את כל הטענות.</p>'}`}
+ return`<p><strong>${e.q}</strong></p>${e.given?`<div class="ev"><p>${e.given}</p></div>`:''}<div class="field"><label for="ex-txt">התשובה שלך</label><textarea id="ex-txt" style="min-height:170px" data-bind="${base}.exText">${esc(st.exText||'')}</textarea></div><div class="row"><button class="btn needs-ai" type="button" data-act="ex-fb">קבלי משוב</button><button class="btn ghost" type="button" data-act="ex-tolab">פתחי את התשובה כרצף ב-Story Lab</button></div>`}
+function vLesson(id){const l=LMAP[id];if(!l)return vMap();const st=lessonState(id),i=LESSONS.indexOf(l),base='lessons.'+id;const step=(n,t,body)=>`<section class="step"><div class="n">${String(n).padStart(2,'0')}</div><h3>${t}</h3>${body}</section>`;
+ return`<article><div class="eyebrow">מודול 1 · שיעור ${l.n} · כ-${l.mins} דקות</div><h1>${esc(l.title)}</h1>
+ <div class="tabs" style="margin-top:16px">${LESSONS.map(x=>`<a class="chip${x.id===id?' on':''}" href="#lesson-${x.id}" style="text-decoration:none">${x.n}</a>`).join('')}</div>
+ ${step(1,'שאלת פתיחה',`<p class="lede">${l.opener}</p><div class="field"><label for="op">כתבי תשובה ראשונית לפני שאת ממשיכה. נחזור אליה בסוף.</label><textarea id="op" data-bind="${base}.opener">${esc(st.opener||'')}</textarea></div>`)}
+ ${step(2,'ההסבר',l.theory)}
+ ${step(3,'המנגנון הפסיכולוגי',l.mech)}
+ ${step(4,'מה ידוע ומה השערה',`<p class="hint">כל פריט מסווג: ${['off','res','pra','hyp'].map(tag).join(' ')}</p>`+l.research.map(r=>ev(r[0],r[1],r[2])).join(''))}
+ ${step(5,'דוגמה: '+l.example.title,`<p class="hint">דוגמה שנכתבה לצורך השיעור. היא אינה סטורי של יוצרת אמיתית.</p>`)}
+ ${step(6,'פירוק פריים אחר פריים',playerSlot(l.example.frames))}
+ ${step(7,'חלש מול חזק',framesDuo(l))}
+ ${step(8,'תרגיל',exHTML(l,st)+`<div class="ai" id="ex-out">${st.exFb?'<div class="ai-txt">'+md(st.exFb)+'</div>':''}</div>`)}
+ ${step(9,'משימה בחשבון שלך',`<div class="card"><p><strong>מטרת הלמידה:</strong> ${l.task.goal}</p><p><strong>השערה לבדיקה:</strong> ${l.task.hyp}</p><p><strong>ביצוע:</strong></p><ol>${l.task.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p><strong>מה למדוד:</strong> ${l.task.measure}</p><p><strong>מתי למדוד:</strong> ${l.task.when}</p><p><strong>איך לפרש:</strong> ${l.task.read}</p>
+   <div class="field"><label for="tk">מה עשית ומה ראית? הדביקי את טקסט הפריימים ואת המספרים.</label><textarea id="tk" data-bind="${base}.taskText">${esc(st.taskText||'')}</textarea></div>
+   <div class="row"><label style="margin:0;font-weight:500"><input type="checkbox" style="width:auto" data-act="task-done" ${st.taskDone?'checked':''}> ביצעתי את המשימה</label><button class="btn needs-ai" type="button" data-act="task-fb">משוב לפי עשרת הקריטריונים</button><a class="btn ghost" href="#performance">להזנת הנתונים ביומן הביצועים</a></div></div>`)}
+ ${step(10,'מדדי הצלחה','<ul>'+l.metrics.map(m=>`<li>${m}</li>`).join('')+'</ul>')}
+ ${step(11,'רפלקציה',l.reflect.map((q,k)=>`<div class="field"><label for="rf${k}">${q}</label><textarea id="rf${k}" data-bind="${base}.rf${k}">${esc(st['rf'+k]||'')}</textarea></div>`).join('')+(st.opener?`<details><summary>התשובה שכתבת לשאלת הפתיחה</summary><p>${esc(st.opener)}</p><p class="hint">מה היית משנה בה עכשיו?</p></details>`:''))}
+ ${step(12,'משוב אישי',`<p class="needs-ai">המשוב על המשימה מופיע כאן אחרי שתשלחי אותה בשלב 9. הוא נשמר ביומן הלמידה.</p><p class="ai-off hint">המנטור אינו זמין בתצוגה הזו.</p><div class="ai" id="task-out">${st.taskFb?'<div class="ai-txt">'+md(st.taskFb)+'</div>':''}</div>`)}
+ ${step(13,'סיכום ותובנות לשמירה',l.summary.map((s,k)=>`<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><span style="flex:1;min-width:200px">${s}</span><button class="btn sm ghost" type="button" data-act="save-note" data-k="${k}">שמרי למחברת</button></div>`).join('')+`<div class="row" style="margin-top:20px"><button class="btn acc" type="button" data-act="lesson-done">${st.done?'השיעור מסומן כהושלם':'סמני את השיעור כהושלם'}</button>${LESSONS[i+1]?`<a class="btn ghost" href="#lesson-${LESSONS[i+1].id}">לשיעור הבא: ${LESSONS[i+1].n}</a>`:'<a class="btn ghost" href="#lab">ל-Story Lab</a>'}</div>`)}
+ </article>`}
+
+/* ---- lab ---- */
+let labTab='sim';
+function curSeq(){let s=S.lab.seqs.find(x=>x.id===S.lab.cur);if(!s){s=S.lab.seqs[0];S.lab.cur=s.id}return s}
+function seqText(s){return s.frames.map((f,i)=>`פריים ${i+1}: ${f.kicker?'['+f.kicker+'] ':''}${f.text}${f.stk&&f.stk!=='none'?' [מדבקה: '+f.stk+' '+(f.stkText||'')+']':''}`).join('\n')}
+function vLab(){const s=curSeq(),L=S.lab;const tabs=[['sim','סימולטור סטורי'],['aud','סימולטור קהל'],['cta','מעבדת CTA'],['clinic','קליניקת סטוריז'],['sales','מעבדת מכירה']];let body='';
+ if(labTab==='sim'){body=`<div class="card"><div class="row"><select id="seq-sel" data-act-change="seq-sel" style="flex:1;min-width:160px" aria-label="בחירת רצף">${L.seqs.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn sm ghost" type="button" data-act="seq-new">רצף חדש</button><button class="btn sm ghost" type="button" data-act="seq-dup">שכפול</button><button class="btn sm ghost" type="button" data-act="seq-del" ${L.seqs.length<2?'disabled':''}>מחיקה</button></div>
+  <div class="field" style="margin-top:12px"><label for="seq-name">שם הרצף</label><input id="seq-name" data-seq="name" value="${esc(s.name)}"></div></div>
+  <div class="duo"><div class="card"><h3>עריכת פריימים</h3>${s.frames.map((f,i)=>`<div class="frow"><div class="num">${i+1}</div><div><textarea data-f="${i}" data-k="text" aria-label="טקסט פריים ${i+1}" style="min-height:70px">${esc(f.text)}</textarea><div class="row" style="margin-top:6px"><input data-f="${i}" data-k="kicker" placeholder="כיתוב עליון" value="${esc(f.kicker||'')}" style="flex:1;min-width:90px" aria-label="כיתוב עליון"><select data-f="${i}" data-k="stk" style="flex:1;min-width:110px" aria-label="מדבקה">${[['none','בלי מדבקה'],['poll','סקר'],['question','שאלה'],['link','לינק'],['dm','מילת קוד']].map(o=>`<option value="${o[0]}" ${f.stk===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><input data-f="${i}" data-k="stkText" placeholder="טקסט המדבקה" value="${esc(f.stkText||'')}" style="flex:1;min-width:110px" aria-label="טקסט המדבקה"><select data-f="${i}" data-k="bg" style="width:auto" aria-label="רקע">${['כהה','יין','כחול','בהיר','ירוק','ענבר'].map((n,k)=>`<option value="${k}" ${+f.bg===k?'selected':''}>${n}</option>`).join('')}</select></div><p class="hint">${f.text.trim().split(/\s+/).filter(Boolean).length} מילים</p></div><div class="stack" style="gap:4px"><button class="btn sm ghost" type="button" data-act="f-up" data-i="${i}" ${i===0?'disabled':''} aria-label="הזזה למעלה">למעלה</button><button class="btn sm ghost" type="button" data-act="f-down" data-i="${i}" ${i===s.frames.length-1?'disabled':''} aria-label="הזזה למטה">למטה</button><button class="btn sm ghost" type="button" data-act="f-del" data-i="${i}" ${s.frames.length<2?'disabled':''}>מחיקה</button></div></div>`).join('')}
+  <button class="btn" type="button" data-act="f-add" style="margin-top:12px">הוספת פריים</button></div>
+  <div class="card"><h3>תצוגת עוקבת</h3><p class="hint">כך נראה הרצף ברצף צפייה. עברי עליו בקצב של הקשה מהירה ובדקי מה נקלט.</p><div id="lab-prev">${playerSlot(s.frames,false)}</div><button class="btn sm ghost" type="button" data-act="lab-refresh" style="margin-top:12px">רענון התצוגה</button></div></div>`}
+ if(labTab==='aud'){body=`<div class="card"><p>בחרי פרסונה וקבלי ניתוח של האופן שבו היא עשויה לפרש את הרצף "${esc(s.name)}" (${s.frames.length} פריימים). <strong>זו סימולציה מקצועית, לא תחזית להתנהגות הקהל שלך.</strong> ההכרעה היא בנתונים האמיתיים.</p><div class="chips" style="margin-bottom:14px">${Object.entries(PERSONAS).map(([k,v])=>`<button type="button" class="chip${L.persona===k?' on':''}" data-act="persona" data-k="${k}">${v}</button>`).join('')}</div><div class="row"><button class="btn acc needs-ai" type="button" data-act="aud-run">נתחי דרך הפרסונה הנבחרת</button><button class="btn ghost needs-ai" type="button" data-act="aud-all">השוואה בין כל שש הפרסונות</button></div><p class="hint ai-off">הסימולטור דורש את המנטור, שאינו זמין בתצוגה הזו.</p><div class="ai" id="aud-out">${L.sim?'<div class="ai-txt">'+md(L.sim)+'</div>':''}</div></div>
+  <div class="card flat"><h4>הרצף שינותח</h4>${playerSlot(s.frames,false)}</div>`}
+ if(labTab==='cta'){body=`<div class="card"><p>הזיני שתיים עד חמש גרסאות לאותה הנעה לפעולה. תקבלי ניתוח של רמת החיכוך, יתרונות וחסרונות, והמלצה איזו לבדוק בפועל ואיך.</p><div class="field"><label for="cta-ctx">הקשר: מה מטרת הרצף, מה קדם להנעה, ובאיזו רמת מוכנות הקהל</label><textarea id="cta-ctx" data-bind="lab.cta.ctx">${esc(L.cta.ctx)}</textarea></div>
+  ${L.cta.versions.map((v,i)=>`<div class="field"><label for="cta${i}">גרסה ${i+1}</label><div class="row"><input id="cta${i}" data-cta="${i}" value="${esc(v)}" style="flex:1"><button class="btn sm ghost" type="button" data-act="cta-del" data-i="${i}" ${L.cta.versions.length<3?'disabled':''}>הסרה</button></div></div>`).join('')}
+  <div class="row"><button class="btn ghost" type="button" data-act="cta-add" ${L.cta.versions.length>=5?'disabled':''}>הוספת גרסה</button><button class="btn acc needs-ai" type="button" data-act="cta-run">נתחי את הגרסאות</button></div><div class="ai" id="cta-out">${L.cta.out?'<div class="ai-txt">'+md(L.cta.out)+'</div>':''}</div></div>
+  <div class="card flat"><h4>סולם החיכוך</h4><p class="hint">${tag('pra')} סדר מקובל מהפעולה הקלה לכבדה. הסדר אצל הקהל שלך עשוי להיות שונה, ולכן בודקים.</p><ol><li>הקשה על סקר או סליידר: בלי הקלדה, בלי חשיפה.</li><li>תגובת אימוג'י או לייק לסטורי.</li><li>מילת קוד בהודעה: הקלדה קצרה, ניסוח מוכן מראש.</li><li>תשובה חופשית למדבקת שאלה.</li><li>הודעה פרטית בניסוח חופשי: דורשת לנסח ולהיחשף.</li><li>הקשה על לינק: יציאה מהאפליקציה.</li><li>מילוי טופס או קביעת שיחה: מחויבות של זמן.</li></ol></div>`}
+ if(labTab==='clinic'){body=`<div class="card"><p>העלי צילומי מסך של רצף אמיתי שלך, או הדביקי את הטקסט שלו. הוסיפי נתונים אם יש. תקבלי ביקורת קונקרטית והצעות לשיפור.</p><div class="field needs-ai"><label for="cl-img">צילומי מסך</label><input id="cl-img" type="file" accept="image/*" multiple data-up="clinic"><p class="hint" id="up-clinic">${imgLimit?`עד ${imgLimit} תמונות. הן נשלחות לניתוח ואינן נשמרות כאן. הניתוח הכתוב כן נשמר.`:'העלאת תמונות אינה זמינה בתצוגה הזו. הדביקי את טקסט הפריימים.'}</p></div>
+  <div class="field"><label for="cl-ctx">טקסט הרצף, המטרה שלו והנתונים בפועל</label><textarea id="cl-ctx" style="min-height:130px" placeholder="מה הייתה המטרה, מה כתוב בכל פריים, חשיפה לכל פריים, תגובות, הודעות, פניות."></textarea></div>
+  <button class="btn acc needs-ai" type="button" data-act="clinic-run">נתחי את הרצף</button><p class="hint ai-off">הקליניקה דורשת את המנטור, שאינו זמין בתצוגה הזו.</p><div class="ai" id="clinic-out"></div></div>
+  ${L.clinic.length?`<div class="card flat"><h4>ניתוחים קודמים</h4>${L.clinic.map((c,i)=>`<details style="margin-bottom:8px"><summary>${esc(c.d)} · ${esc((c.ctx||'רצף ללא תיאור').slice(0,60))}</summary><div>${md(c.out)}</div><button class="btn sm ghost" type="button" data-act="clinic-del" data-i="${i}">מחיקת הניתוח</button></details>`).join('')}</div>`:''}`}
+ if(labTab==='sales'){const sl=L.sales,ok=(sl.draft||'').trim().length>=200;body=`<div class="card"><p>כאן בונים רצף מכירה לשירות אמיתי. <strong>את כותבת קודם.</strong> המנטור נותן משוב על הטיוטה שלך, ורק אחרי סבב משוב אחד אפשר לבקש ממנו גרסה משופרת.</p>
+  <div class="grid"><div class="field"><label for="s1">השירות</label><input id="s1" data-bind="lab.sales.service" value="${esc(sl.service)}"></div><div class="field"><label for="s2">מחיר</label><input id="s2" data-bind="lab.sales.price" value="${esc(sl.price)}"></div></div>
+  <div class="field"><label for="s3">קהל היעד ורמת המודעות שלו</label><textarea id="s3" data-bind="lab.sales.audience">${esc(sl.audience)}</textarea></div>
+  <div class="field"><label for="s4">התנגדויות צפויות</label><textarea id="s4" data-bind="lab.sales.objections">${esc(sl.objections)}</textarea></div>
+  <div class="field"><label for="s5">מטרת המכירה ברצף הזה</label><input id="s5" data-bind="lab.sales.goal" value="${esc(sl.goal)}" placeholder="למשל: חמש שיחות התאמה השבוע"></div>
+  <div class="field"><label for="s6">הטיוטה שלך, פריים אחר פריים</label><textarea id="s6" style="min-height:200px" data-bind="lab.sales.draft" data-rerender="200">${esc(sl.draft)}</textarea><p class="hint">${ok?'אפשר לשלוח למשוב.':'נדרשים לפחות 200 תווים לפני משוב. כרגע: '+(sl.draft||'').trim().length+'.'}</p></div>
+  <div class="row"><button class="btn ghost" type="button" data-act="sales-from">משיכת הרצף הנוכחי מהסימולטור</button><button class="btn acc needs-ai" type="button" data-act="sales-fb" ${ok?'':'disabled'}>משוב על הטיוטה שלי</button><button class="btn needs-ai" type="button" data-act="sales-improve" ${sl.rounds>0&&ok?'':'disabled'}>גרסה משופרת מהמנטור</button></div>
+  <p class="hint">${sl.rounds>0?'סבבי משוב שהושלמו: '+sl.rounds+'.':'גרסה משופרת תיפתח אחרי סבב משוב ראשון.'}</p>
+  <div class="ai" id="sales-out">${sl.fb?'<div class="ai-txt">'+md(sl.fb)+'</div>':''}</div>${sl.improved?`<details style="margin-top:12px"><summary>הגרסה המשופרת האחרונה</summary><div>${md(sl.improved)}</div></details>`:''}</div>`}
+ return`<div class="stack"><div><div class="eyebrow">מעבדת ניסויים</div><h1>Story Lab</h1><p class="lede">כתבי, צפי מנקודת המבט של עוקבת, בדקי מול פרסונות וקבלי ביקורת לפני שאת מעלה.</p></div><div class="tabs">${tabs.map(([k,t])=>`<button type="button" class="chip${labTab===k?' on':''}" data-act="lab-tab" data-k="${k}">${t}</button>`).join('')}</div>${body}</div>`}
+
+/* ---- plan ---- */
+function dayState(d){if(!S.plan.days[d])S.plan.days[d]={};return S.plan.days[d]}
+function vPlan(){const pace=+S.plan.pace;const isCore=d=>pace>=7||(pace>=5?d.d!==3&&d.d!==5||false:d.core);
+ return`<div class="stack"><div><div class="eyebrow">יישום בחשבון האמיתי</div><h1>תוכנית 30 יום</h1><p class="lede">שיעור קצר ומשימה אחת ביום. שבוע 1 פעיל ונשען על מודול 1. השבועות הבאים ייפתחו עם המודולים שלהם.</p></div>
+ <div class="card"><label for="pace">הקצב שלך</label><select id="pace" data-bind="plan.pace" data-rerender="0" style="max-width:340px"><option value="3" ${pace===3?'selected':''}>שלוש משימות בשבוע</option><option value="5" ${pace===5?'selected':''}>חמש משימות בשבוע</option><option value="7" ${pace===7?'selected':''}>משימה בכל יום</option></select><p class="hint">בקצב נמוך מסומנות רק משימות הליבה. את השאר אפשר לדחות לשבוע שאחרי בלי לפגוע ברצף הלמידה.</p></div>
+ ${DAYS.map(d=>{const st=dayState(d.d);const core=pace>=7||(pace===5?(d.d!==3&&d.d!==5):d.core);const due=st.postedAt&&!st.updated24&&Date.now()-st.postedAt>864e5;
+  return`<details class="card" ${(!st.done&&DAYS.find(x=>!dayState(x.d).done)===d)?'open':''}><summary>יום ${d.d}: ${esc(d.title)} ${st.done?'<span class="pill done">הושלם</span>':core?'<span class="pill">ליבה</span>':'<span class="pill lock">רשות בקצב שבחרת</span>'} ${due?'<span class="pill">עברו 24 שעות, עדכני נתונים</span>':''}</summary>
+  <div style="margin-top:14px"><p><strong>שיעור קצר:</strong> ${d.lesson}</p><p><strong>מטרת הלמידה:</strong> ${d.goal}</p><p><strong>השערה לבדיקה:</strong> ${d.hyp}</p><p><strong>הנחיות ביצוע:</strong> ${d.steps}</p><p><strong>מה למדוד:</strong> ${d.measure}</p><p><strong>מתי למדוד:</strong> ${d.when}</p><p><strong>איך לפרש:</strong> ${d.read}</p><p><strong>מה לשנות בניסוי הבא:</strong> ${d.next}</p>
+  ${d.d===7?weeklyHTML():`<div class="field"><label for="pd${d.d}">${d.post?'מה העלית? הדביקי את טקסט הפריימים':'מה עשית?'}</label><textarea id="pd${d.d}" data-bind="plan.days.${d.d}.text">${esc(st.text||'')}</textarea></div>
+  ${d.post?`<div class="row" style="margin-bottom:12px"><button class="btn sm ${st.postedAt?'ghost':''}" type="button" data-act="day-posted" data-d="${d.d}">${st.postedAt?'הועלה ב-'+new Date(st.postedAt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'סימון: העליתי את הסטורי'}</button></div>
+  <div class="field"><label for="pr${d.d}">נתונים אחרי 24 שעות</label><textarea id="pr${d.d}" data-bind="plan.days.${d.d}.result" placeholder="חשיפה לכל פריים, תגובות, הודעות, פניות, סיווג התגובות.">${esc(st.result||'')}</textarea></div>`:''}
+  <div class="row"><button class="btn sm ghost" type="button" data-act="day-updated" data-d="${d.d}" ${d.post?'':'hidden'}>${st.updated24?'הנתונים עודכנו':'סימון: עדכנתי נתונים'}</button><button class="btn sm needs-ai" type="button" data-act="day-fb" data-d="${d.d}">משוב מהמנטור</button><button class="btn sm ${st.done?'ghost':'acc'}" type="button" data-act="day-done" data-d="${d.d}">${st.done?'ביטול סימון ההשלמה':'סימון המשימה כהושלמה'}</button>${d.post?'<a class="btn sm ghost" href="#performance">הזנה ליומן הביצועים</a>':''}</div>
+  <div class="ai" id="day-out-${d.d}">${st.fb?'<div class="ai-txt">'+md(st.fb)+'</div>':''}</div>`}</div></details>`}).join('')}
+ ${WEEKS.map(w=>`<div class="card flat"><div class="row"><h3 style="flex:1">${w[0]}</h3><span class="pill lock">מתווה בלבד</span></div><p>${w[1]}</p></div>`).join('')}</div>`}
+function weeklyHTML(){const w=S.plan.weekly.w1||{chat:[]};const st=dayState(7);
+ return`<div class="card flat"><h4>פגישת מנטורינג שבועית</h4><p class="hint">המנטור מקבל את כל מה שהזנת בשבוע: משימות, נתונים ומשובים. הוא יפתח בשאלות ולא בסיכום.</p><div id="wk-chat">${(w.chat||[]).map(m=>`<div class="${m.role==='assistant'?'ai':'ev'}" style="margin-bottom:8px"><div class="ai-txt">${m.role==='assistant'?md(m.content):esc(m.content)}</div></div>`).join('')}</div><div class="ai" id="wk-out"></div>
+ <div class="field needs-ai" style="margin-top:10px"><label for="wk-in">${(w.chat||[]).length?'התשובה שלך':'פתחי את הפגישה: מה הדבר שהכי הפתיע אותך השבוע?'}</label><textarea id="wk-in"></textarea></div><div class="row"><button class="btn acc needs-ai" type="button" data-act="wk-send">שליחה</button><button class="btn sm ${st.done?'ghost':''}" type="button" data-act="day-done" data-d="7">${st.done?'ביטול סימון ההשלמה':'סימון השבוע כהושלם'}</button></div><p class="hint ai-off">פגישת המנטורינג דורשת את המנטור, שאינו זמין בתצוגה הזו. אפשר לסכם את השבוע במחברת.</p></div>`}
+
+/* ---- performance ---- */
+const PF={type:'',goal:'',service:'',period:'',from:'',to:''};
+const TYPES=['אישי','מקצועי','מכירתי','מקרה לקוח','מאחורי הקלעים','מדור קבוע'],GOALS=['חימום ואמון','מעורבות','הודעות פרטיות','לידים','שיחת התאמה','מכירה','מדור קבוע'],SERVICES=['ללא שירות','ריטיינר סושיאל','קמפיינים','ליווי אישי','סדנה','תוכנית קבוצתית','אסטרטגיה ותוכן'],CTAS=['ללא','סקר','שאלה','תגובה','הודעה פרטית','מילת קוד','לינק'];
+const PM=[['reach1','חשיפה פריים ראשון'],['reachN','חשיפה פריים אחרון'],['frames','פריימים'],['replies','תגובות'],['dms','הודעות פרטיות'],['inq','פניות עסקיות'],['leads','לידים איכותיים'],['calls','שיחות התאמה'],['sales','מכירות'],['rev','הכנסות']];
+function filtered(){return S.perf.entries.filter(e=>(!PF.type||e.type===PF.type)&&(!PF.goal||e.goal===PF.goal)&&(!PF.service||e.service===PF.service)&&(!PF.period||e.period===PF.period)&&(!PF.from||e.date>=PF.from)&&(!PF.to||e.date<=PF.to))}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function stats(list){const v=k=>list.map(e=>e[k]).filter(x=>x!=null);const comp=list.filter(e=>e.reach1>0&&e.reachN!=null).map(e=>e.reachN/e.reach1);const ret=list.filter(e=>e.reach1>0&&e.reachN>0&&e.frames>1).map(e=>Math.pow(e.reachN/e.reach1,1/(e.frames-1)));const sum=k=>v(k).reduce((x,y)=>x+y,0);
+ return{n:list.length,reach:mean(v('reach1')),comp:mean(comp),ret:mean(ret),replies:mean(v('replies')),dms:mean(v('dms')),inq:sum('inq'),leads:sum('leads'),calls:sum('calls'),sales:sum('sales'),rev:sum('rev')}}
+function vPerf(){const list=filtered(),b=stats(list.filter(e=>e.period==='base')),l=stats(list.filter(e=>e.period==='learn'));const MIN=5,enough=b.n>=MIN&&l.n>=MIN;
+ const rows=[['ממוצע חשיפת פריים ראשון','reach',fmt],['שיעור השלמת רצף','comp',pct],['שימור ממוצע בין פריימים','ret',pct],['ממוצע תגובות לרצף','replies',x=>fmt(x,1)],['ממוצע הודעות פרטיות לרצף','dms',x=>fmt(x,1)],['פניות עסקיות, סך הכול','inq',fmt],['לידים איכותיים, סך הכול','leads',fmt],['שיחות התאמה, סך הכול','calls',fmt],['מכירות, סך הכול','sales',fmt],['הכנסות מיוחסות, סך הכול','rev',fmt]];
+ const by=(key,label)=>{const g={};list.forEach(e=>{const k=e[key]||'לא צוין';(g[k]=g[k]||[]).push(e)});const ks=Object.keys(g).filter(k=>g[k].length>=3);if(!ks.length)return`<p class="hint">${label}: נדרשים לפחות שלושה רצפים מאותו סוג כדי להציג פילוח.</p>`;return`<h4>${label}</h4><div class="scroll"><table><tr><th>${label}</th><th>רצפים</th><th>השלמה</th><th>תגובות לרצף</th><th>הודעות לרצף</th><th>לידים</th><th>מכירות</th></tr>${ks.map(k=>{const s=stats(g[k]);return`<tr><td>${esc(k)}</td><td>${s.n}</td><td>${pct(s.comp)}</td><td>${fmt(s.replies,1)}</td><td>${fmt(s.dms,1)}</td><td>${fmt(s.leads)}</td><td>${fmt(s.sales)}</td></tr>`}).join('')}</table></div>`};
+ const sel=(id,arr,cur,all)=>`<select id="${id}" data-pf="${id.slice(3)}" aria-label="${all}"><option value="">${all}</option>${arr.map(a=>`<option ${cur===a?'selected':''}>${a}</option>`).join('')}</select>`;
+ return`<div class="stack"><div><div class="eyebrow">מדידה</div><h1>דשבורד ביצועים</h1><p class="lede">השוואה בין תקופת הבסיס לתקופת הלמידה. הנתונים הם רק מה שתזיני. תובנות מוצגות רק כשיש מספיק רצפים לתמוך בהן.</p></div>
+ <details class="card" ${S.perf.entries.length?'':'open'}><summary>הוספת רצף ליומן</summary><div style="margin-top:14px"><div class="grid"><div><label for="pe-date">תאריך</label><input id="pe-date" type="date" value="${today()}"></div><div><label for="pe-period">תקופה</label><select id="pe-period"><option value="base">בסיס</option><option value="learn" ${S.perf.entries.some(e=>e.period==='learn')||progress().days>0?'selected':''}>למידה</option></select></div>
+ <div><label for="pe-type">סוג תוכן</label><select id="pe-type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label for="pe-goal">מטרת הרצף</label><select id="pe-goal">${GOALS.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label for="pe-service">שירות</label><select id="pe-service">${SERVICES.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label for="pe-cta">סוג CTA</label><select id="pe-cta">${CTAS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+ <div><label for="pe-topic">נושא ופורמט</label><input id="pe-topic"></div>${PM.map(([k,t])=>`<div><label for="pe-${k}">${t}</label><input id="pe-${k}" type="number" min="0" inputmode="numeric"></div>`).join('')}</div>
+ <p class="hint">חשיפה לכל פריים ותגובות זמינות ב-Insights. פניות עסקיות, לידים, שיחות, מכירות והכנסות מחייבים תיעוד שלך. השאירי ריק מה שלא ידוע, ואל תנחשי.</p><p class="hint" id="pe-err" style="color:var(--accent)"></p><button class="btn acc" type="button" data-act="pe-add">הוספה ליומן</button></div></details>
+ <div class="card"><h3>סינון</h3><div class="grid">${sel('pf-type',TYPES,PF.type,'כל סוגי התוכן')}${sel('pf-goal',GOALS,PF.goal,'כל המטרות')}${sel('pf-service',SERVICES,PF.service,'כל השירותים')}<select id="pf-period" data-pf="period" aria-label="תקופה"><option value="">שתי התקופות</option><option value="base" ${PF.period==='base'?'selected':''}>בסיס</option><option value="learn" ${PF.period==='learn'?'selected':''}>למידה</option></select><div><label for="pf-from" class="hint">מתאריך</label><input id="pf-from" type="date" data-pf="from" value="${PF.from}"></div><div><label for="pf-to" class="hint">עד תאריך</label><input id="pf-to" type="date" data-pf="to" value="${PF.to}"></div></div></div>
+ <div class="card"><h3>בסיס מול למידה</h3><p class="hint">בסיס: ${b.n} רצפים. למידה: ${l.n} רצפים.</p><div class="scroll"><table><tr><th>מדד</th><th>בסיס</th><th>למידה</th></tr>${rows.map(([t,k,f])=>`<tr><td>${t}</td><td>${f(b[k])}</td><td>${f(l[k])}</td></tr>`).join('')}</table></div>
+ ${enough?`<p style="margin-top:14px"><strong>קריאה זהירה:</strong> שיעור ההשלמה ${l.comp!=null&&b.comp!=null?(l.comp>b.comp?'עלה':'לא עלה')+' מ-'+pct(b.comp)+' ל-'+pct(l.comp):'אינו ניתן לחישוב'}. ממוצע ההודעות לרצף ${l.dms!=null&&b.dms!=null?(l.dms>b.dms?'עלה':'לא עלה')+' מ-'+fmt(b.dms,1)+' ל-'+fmt(l.dms,1):'אינו ניתן לחישוב'}. ההשוואה היא בין תקופות ולא ניסוי מבוקר: עונתיות, שינוי בהרכב העוקבים ושינויים במערכת יכולים להסביר חלק מההפרש.</p>`:`<p class="hint" style="margin-top:14px">תובנות יוצגו כשיהיו לפחות ${MIN} רצפים בכל תקופה תחת הסינון הנוכחי. עד אז המספרים הם תיאור ולא מסקנה.</p>`}</div>
+ <div class="card"><h3>מה הניב תוצאות</h3><p class="hint">פילוח תיאורי. מתאם בין סוג CTA לתוצאה אינו מוכיח שה-CTA גרם לה.</p>${by('cta','סוג CTA')}${by('type','סוג תוכן')}${by('goal','מטרת הרצף')}</div>
+ <div class="card"><h3>היומן (${list.length})</h3>${list.length?`<div class="scroll"><table><tr><th>תאריך</th><th>תקופה</th><th>סוג</th><th>מטרה</th><th>CTA</th><th>נושא</th><th>חשיפה</th><th>השלמה</th><th>תגובות</th><th>הודעות</th><th>לידים</th><th>מכירות</th><th></th></tr>${list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr><td>${esc(e.date)}</td><td>${e.period==='base'?'בסיס':'למידה'}</td><td>${esc(e.type)}</td><td>${esc(e.goal)}</td><td>${esc(e.cta)}</td><td>${esc(e.topic||'')}</td><td>${fmt(e.reach1)}</td><td>${e.reach1>0&&e.reachN!=null?pct(e.reachN/e.reach1):'אין נתון'}</td><td>${fmt(e.replies)}</td><td>${fmt(e.dms)}</td><td>${fmt(e.leads)}</td><td>${fmt(e.sales)}</td><td><button class="btn sm ghost" type="button" data-act="pe-del" data-id="${e.id}">מחיקה</button></td></tr>`).join('')}</table></div>`:'<p class="hint">אין רצפים תחת הסינון הנוכחי. התחילי במשימת יום 1: הזנת שבעת הרצפים האחרונים כתקופת בסיס.</p>'}</div></div>`}
+
+/* ---- notebook ---- */
+function vNotes(){return`<div class="stack"><div><div class="eyebrow">שלך בלבד</div><h1>מחברת ויומן למידה</h1></div>
+ <div class="card"><label for="nt">תובנה חדשה</label><textarea id="nt"></textarea><button class="btn" type="button" data-act="note-add" style="margin-top:10px">שמירה במחברת</button></div>
+ <div class="card"><h3>המחברת (${S.notes.length})</h3>${S.notes.length?S.notes.map(n=>`<div class="note-i"><p>${esc(n.text)}</p><div class="row"><span class="hint" style="flex:1">${esc(n.d)}${n.src?' · '+esc(n.src):''}</span><button class="btn sm ghost" type="button" data-act="note-del" data-id="${n.id}">מחיקה</button></div></div>`).join(''):'<p class="hint">עדיין ריק. בסוף כל שיעור אפשר לשמור תובנות בלחיצה.</p>'}</div>
+ <div class="card"><h3>יומן הלמידה</h3><p>כל משוב שקיבלת נרשם כאן. אחרי שלושה משובים לפחות אפשר לבקש זיהוי דפוסים: מה חוזר אצלך, אילו הרגלים כדאי לשנות ואילו חוזקות לפתח.</p><button class="btn acc needs-ai" type="button" data-act="patterns" ${S.journal.entries.length>=3?'':'disabled'}>זיהוי דפוסים</button> <span class="hint">${S.journal.entries.length} רשומות</span><div class="ai" id="pat-out">${S.journal.patterns?'<div class="ai-txt">'+md(S.journal.patterns)+'</div>':''}</div>
+ ${S.journal.entries.map(e=>`<details style="margin-top:8px"><summary>${esc(e.d)} · ${esc(e.src)}</summary><p><strong>מה הגשת:</strong> ${esc(e.text)}</p><div>${md(e.fb)}</div></details>`).join('')}</div></div>`}
+
+/* ---- library ---- */
+function vLib(){const groups=[['off','מידע רשמי'],['res','ממצאים מחקריים'],['pra','פרקטיקה מקצועית וסיקור משני']];
+ return`<div class="stack"><div><div class="eyebrow">ספרייה</div><h1>תבניות ומקורות</h1></div>
+ <div class="card"><h3>ספריית תבניות: מבני פתיחה, ביניים וסיום</h3><p class="hint">התבניות נגזרות ממודול 1. ספריית ה-CTA המלאה תיבנה במודול 5. תבנית היא נקודת התחלה לניסוי ולא נוסחה.</p>${TEMPLATES.map((t,i)=>`<div class="note-i"><div class="row"><strong style="flex:1">${t[0]} · ${t[1]}</strong>${tag(t[3])}</div><p>${t[2]}</p><div class="row"><button class="btn sm ghost" type="button" data-act="tpl-copy" data-i="${i}">העתקה</button><button class="btn sm ghost" type="button" data-act="tpl-lab" data-i="${i}">הוספה כפריים ב-Story Lab</button></div></div>`).join('')}</div>
+ <div class="card"><h3>ספריית מקורות</h3><p><strong>גילוי נאות על המחקר:</strong> המקורות אותרו בחיפוש רשת בעת בניית הקורס. את שני העמודים הרשמיים של Instagram ו-Meta לא ניתן היה לפתוח ישירות מסביבת הבנייה, ולכן התיאור שלהם נשען על תקצירי חיפוש ועל הנוסח המוכר של הפוסט מ-2023. לפני שאת מצטטת מהם ללקוחות, פתחי את הקישור וקראי את הנוסח העדכני. לא נצפו סטוריז של יוצרים אמיתיים, וכל הדוגמאות בקורס נכתבו לצורך הלימוד.</p>
+ ${groups.map(([c,t])=>`<h4 style="margin-top:18px">${t}</h4>${Object.values(SRC).filter(s=>s.c===c).map(s=>`<div class="note-i">${tag(s.c)} <a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a><p class="hint">${esc(s.n)}</p></div>`).join('')}`).join('')}</div></div>`}
+
+/* ---- data ---- */
+function vData(){return`<div class="stack"><div><div class="eyebrow">שליטה בנתונים שלך</div><h1>נתונים וגיבוי</h1><p class="lede">כל ההתקדמות, התשובות, המשימות והנתונים נשמרים אוטומטית. כאן אפשר לייצא גיבוי, לייבא אותו במכשיר אחר, או לאפס.</p></div>
+ <div class="card"><h3>ייצוא</h3><p>הגיבוי הוא טקסט JSON. שמרי אותו בקובץ או בפתק.</p><div class="row"><button class="btn" type="button" data-act="exp-show">הצגת הגיבוי</button><button class="btn ghost" type="button" data-act="exp-copy">העתקה ללוח</button>${dl?'<button class="btn ghost" type="button" data-act="exp-dl">הורדה כקובץ</button>':''}</div><p class="hint" id="exp-msg"></p><textarea id="exp-box" readonly hidden style="min-height:160px;direction:ltr;font-size:13px"></textarea></div>
+ <div class="card"><h3>ייבוא</h3><p>הדביקי גיבוי שייצאת. הייבוא מחליף את הנתונים הנוכחיים.</p><textarea id="imp-box" style="min-height:120px;direction:ltr;font-size:13px" aria-label="טקסט הגיבוי לייבוא"></textarea><div class="row" style="margin-top:10px"><button class="btn" type="button" data-act="imp-run">ייבוא והחלפה</button></div><p class="hint" id="imp-msg"></p></div>
+ <div class="card"><h3>איפוס</h3><p>מוחק את כל ההתקדמות והנתונים. מומלץ לייצא קודם.</p><button class="btn ghost" type="button" data-act="reset-1">איפוס כל הנתונים</button><span id="reset-box"></span></div></div>`}
+
+/* ---- search ---- */
+const strip=h=>String(h).replace(/<[^>]+>/g,' ');
+function vSearch(q){const ql=q.trim().toLowerCase(),res=[];if(ql.length>1){
+ LESSONS.forEach(l=>{const txt=[l.title,l.opener,strip(l.theory),strip(l.mech),l.research.map(r=>r[1]).join(' '),l.summary.join(' ')].join(' ');const i=txt.toLowerCase().indexOf(ql);if(i>=0)res.push(['שיעור '+l.n,l.title,txt.slice(Math.max(0,i-60),i+120),'lesson-'+l.id])});
+ Object.values(SRC).forEach(s=>{if((s.t+' '+s.n).toLowerCase().includes(ql))res.push(['מקור',s.t,s.n,'library'])});
+ TEMPLATES.forEach(t=>{if(t.join(' ').toLowerCase().includes(ql))res.push(['תבנית',t[1],t[2],'library'])});
+ DAYS.forEach(d=>{if((d.title+' '+d.lesson+' '+d.steps).toLowerCase().includes(ql))res.push(['תוכנית, יום '+d.d,d.title,d.goal,'plan'])});
+ S.notes.forEach(n=>{if(n.text.toLowerCase().includes(ql))res.push(['מחברת',n.d,n.text.slice(0,160),'notebook'])});
+ MODULES.forEach((m,i)=>{if((m[0]+' '+m[1]).toLowerCase().includes(ql))res.push(['מודול '+(i+1),m[0],m[1],'map'])})}
+ return`<div class="stack"><div><div class="eyebrow">חיפוש</div><h1>${res.length} תוצאות עבור "${esc(q)}"</h1></div>${res.map(r=>`<a class="card" href="#${r[3]}" style="text-decoration:none;color:inherit"><span class="pill">${esc(r[0])}</span><h4 style="margin:8px 0 4px">${esc(r[1])}</h4><p class="hint">${esc(r[2])}</p></a>`).join('')||'<p class="hint">לא נמצאו תוצאות. נסי מילה אחרת או מונח באנגלית.</p>'}</div>`}
+
+/* ============ render ============ */
+let searchQ='';
+function render(){const r=route();pc=0;for(const k in PLAYERS)delete PLAYERS[k];
+ $('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}" class="${(r===k||(k.startsWith('lesson')&&r.startsWith('lesson')))?'on':''}">${t}</a>`).join('');
+ let h;if(searchQ)h=vSearch(searchQ);else if(r==='home')h=vHome();else if(r==='diagnostic')h=vDiag();else if(r==='map')h=vMap();else if(r.startsWith('lesson-'))h=vLesson(r.slice(7));else if(r==='lab')h=vLab();else if(r==='plan')h=vPlan();else if(r==='performance')h=vPerf();else if(r==='notebook')h=vNotes();else if(r==='library')h=vLib();else if(r==='data')h=vData();else h=vHome();
+ $('#view').innerHTML=h;$$('[data-player]').forEach(drawPlayer);
+ if(!searchQ&&r!=='home'&&r!=='data'&&S.last!==r){S.last=r;save()}}
+
+/* ============ events ============ */
+let inT=null;
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){searchQ=t.value;clearTimeout(inT);inT=setTimeout(render,200);return}
+ if(t.dataset.bind){const v=t.dataset.num?(num(t.value)??0):t.value;const before=String(get(t.dataset.bind)||'').length;set(t.dataset.bind,v);save();
+  if(t.dataset.bind.startsWith('diag.mix')){const m=S.diag.mix;const el=$('#mixsum');if(el)el.textContent='סך הכול: '+((+m.personal||0)+(+m.pro||0)+(+m.sales||0))+'%'}
+  if(t.dataset.rerender!=null){const th=+t.dataset.rerender;const after=String(v).length;if(th===0||(before<th)!==(after<th)){const id=t.id,pos=t.selectionStart;render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}}return}
+ if(t.dataset.f!=null){const s=curSeq(),f=s.frames[+t.dataset.f];f[t.dataset.k]=t.dataset.k==='bg'?+t.value:t.value;save();const pv=$('#lab-prev [data-player]');if(pv){PLAYERS[pv.dataset.player].frames=s.frames;drawPlayer(pv)}return}
+ if(t.dataset.seq){curSeq().name=t.value;save();return}
+ if(t.dataset.cta!=null){S.lab.cta.versions[+t.dataset.cta]=t.value;save();return}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.actChange==='seq-sel'){S.lab.cur=t.value;save();render();return}
+ if(t.dataset.pf){PF[t.dataset.pf]=t.value;render();return}
+ if(t.dataset.up){const files=[...t.files].slice(0,imgLimit||0);uploads[t.dataset.up]=files;const el=$('#up-'+t.dataset.up);if(el)el.textContent=files.length?files.length+' תמונות נבחרו לניתוח.':'לא נבחרו תמונות.';return}
+ if(t.dataset.act==='task-done'){const id=route().slice(7);lessonState(id).taskDone=t.checked;save();return}});
+
+document.addEventListener('click',async e=>{const pl=e.target.closest('[data-pl]');if(pl){const el=pl.closest('[data-player]'),p=PLAYERS[el.dataset.player];p.i=Math.max(0,Math.min(p.frames.length-1,p.i+(pl.dataset.pl==='next'?1:-1)));drawPlayer(el);return}
+ const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,r=route(),lid=r.startsWith('lesson-')?r.slice(7):null,L=lid&&LMAP[lid],st=lid&&lessonState(lid);
+ switch(a){
+ case'resume':{searchQ='';$('#q').value='';const nl=LESSONS.find(l=>!(S.lessons[l.id]&&S.lessons[l.id].done));go(S.last&&S.last!=='home'?S.last:(S.diag.done?(nl?'lesson-'+nl.id:'plan'):'diagnostic'));break}
+ case'diag-skip':S.diag.done=true;save();go('home');break;
+ case'diag-run':{const d=S.diag,out=$('#diag-out');if(!sampleFn)return;const answered=DQ.filter(q=>(d.a[q[0]]||'').trim()).length;if(answered<4){out.innerHTML='<p class="hint">ענו על ארבע שאלות לפחות כדי שיהיה על מה לבסס פרופיל.</p>';return}
+  const prompt=`בני פרופיל פתיחה אישי על סמך תשובות האבחון. הסתמכי רק על מה שכתוב. אל תמציאי נתונים. אם צורפו תמונות, הן צילומי מסך של סטוריז או Insights שלה.
+תשובות:\n${DQ.map(q=>q[1]+'\n'+(d.a[q[0]]||'לא נענה')).join('\n\n')}\n\nיחס תוכן מוערך: אישי ${d.mix.personal}%, מקצועי ${d.mix.pro}%, מכירתי ${d.mix.sales}%.\nחומרים נוספים:\n${(d.materials||'לא צורפו').slice(0,12000)}
+החזירי אך ורק אובייקט JSON במבנה: {"strengths":[עד 4 מחרוזות],"gaps":[עד 4],"bottlenecks":[עד 3],"opportunities":[עד 4],"unknowns":[מה לא ניתן לדעת מהחומר],"note":"הערת מנטור ישירה של שניים עד ארבעה משפטים שמאתגרת הנחה אחת שלה","pace":3 או 5 או 7}. כל מחרוזת קונקרטית ומבוססת על דבריה. בלי מקף ארוך.`;
+  out.innerHTML='<div class="ai-run"><span>המנטור בונה את הפרופיל. זה עשוי לקחת עד דקה.</span></div>';
+  try{const o={cache:false};if(uploads.diag&&uploads.diag.length)o.images=uploads.diag;const p=await sampleFn.json(MENTOR+'\n\n'+prompt,o);const arr=x=>Array.isArray(x)?x.map(v=>String(v).replace(/\s*—\s*/g,', ')).slice(0,6):[];d.profile={strengths:arr(p.strengths),gaps:arr(p.gaps),bottlenecks:arr(p.bottlenecks),opportunities:arr(p.opportunities),unknowns:arr(p.unknowns),note:String(p.note||'').replace(/\s*—\s*/g,', ')};if([3,5,7].includes(+p.pace))S.plan.pace=+p.pace;d.done=true;save();go('home')}catch(err){out.innerHTML='<p class="hint">'+esc(err&&err.code==='invalid_json'?'הפרופיל לא נבנה בפורמט תקין. נסי שוב.':errCopy(err))+'</p>'}break}
+ case'ex-opt':st.exSel=+b.dataset.i;save();render();break;
+ case'ex-cls':st.exCls=st.exCls||{};st.exCls[+b.dataset.i]=+b.dataset.k;save();{const y=scrollY;render();scrollTo(0,y)}break;
+ case'ex-fb':{if(!(st.exText||'').trim()){$('#ex-out').innerHTML='<p class="hint">כתבי תשובה לפני בקשת משוב.</p>';return}const ex=L.ex;const prompt=`שיעור ${L.n}: ${L.title}.\nהתרגיל: ${ex.q}\n${ex.given?'הטקסט שניתן: '+ex.given+'\n':''}${ex.type==='decide'?'האפשרות שבחרה: '+ex.opts[st.exSel][0]+'\nהניתוח שלנו לאפשרות: '+ex.opts[st.exSel][1]+'\nתני משוב על איכות הנימוק שלה, לא רק על הבחירה: מה הנחה בלי לבדוק, ומה הייתה צריכה לשאול.':'הנחיות למשוב: '+ex.rubric}\n\nהתשובה שלה:\n${st.exText}`;const t=await ask(prompt,$('#ex-out'));if(t){st.exFb=t;logJournal('תרגיל '+L.n,st.exText,t);save()}break}
+ case'ex-tolab':{const parts=(st.exText||'').split(/\n\s*\n|\n(?=פריים|\d+[.)])/).map(x=>x.replace(/^(פריים\s*\d+\s*[:.)-]?|\d+[.)])\s*/,'').trim()).filter(Boolean);if(!parts.length){$('#ex-out').innerHTML='<p class="hint">אין טקסט להעביר. הפרידי בין פריימים בשורה ריקה.</p>';return}const id=uid();S.lab.seqs.push({id,name:'תרגיל '+L.n,frames:parts.map((p,i)=>({text:p,bg:i%3,kicker:'',stk:'none',stkText:''}))});S.lab.cur=id;labTab='sim';save();go('lab');break}
+ case'task-fb':{if(!(st.taskText||'').trim()){$('#task-out').innerHTML='<p class="hint">תארי בשלב 9 מה עשית לפני בקשת משוב.</p>';$('#task-out').scrollIntoView({block:'center'});return}$('#task-out').scrollIntoView({block:'center'});const t=await ask(`שיעור ${L.n}: ${L.title}.\nהמשימה: ${L.task.goal}\nההשערה: ${L.task.hyp}\nמה שהגישה (טקסט הפריימים ונתונים אם יש):\n${st.taskText}\n\n${RUBRIC}`,$('#task-out'));if(t){st.taskFb=t;logJournal('משימה '+L.n,st.taskText,t);save()}break}
+ case'save-note':S.notes.unshift({id:uid(),d:today(),text:L.summary[+b.dataset.k],src:'שיעור '+L.n});save();b.textContent='נשמר';b.disabled=true;break;
+ case'lesson-done':st.done=!st.done;save();render();break;
+ case'lab-tab':labTab=b.dataset.k;render();break;
+ case'seq-new':{const id=uid();S.lab.seqs.push({id,name:'רצף '+(S.lab.seqs.length+1),frames:[{text:'',bg:1,kicker:'',stk:'none',stkText:''}]});S.lab.cur=id;save();render();break}
+ case'seq-dup':{const s=curSeq(),id=uid();S.lab.seqs.push({id,name:s.name+' (עותק)',frames:JSON.parse(JSON.stringify(s.frames))});S.lab.cur=id;save();render();break}
+ case'seq-del':if(S.lab.seqs.length>1){S.lab.seqs=S.lab.seqs.filter(x=>x.id!==S.lab.cur);S.lab.cur=S.lab.seqs[0].id;save();render()}break;
+ case'f-add':curSeq().frames.push({text:'',bg:0,kicker:'',stk:'none',stkText:''});save();render();break;
+ case'f-del':curSeq().frames.splice(+b.dataset.i,1);save();render();break;
+ case'f-up':case'f-down':{const fr=curSeq().frames,i=+b.dataset.i,j=a==='f-up'?i-1:i+1;if(j>=0&&j<fr.length){[fr[i],fr[j]]=[fr[j],fr[i]];save();render()}break}
+ case'lab-refresh':render();break;
+ case'persona':S.lab.persona=b.dataset.k;save();render();break;
+ case'aud-run':case'aud-all':{const s=curSeq();if(!s.frames.some(f=>f.text.trim())){$('#aud-out').innerHTML='<p class="hint">הרצף ריק. כתבי אותו קודם בסימולטור.</p>';return}const who=a==='aud-all'?'כל אחת משש הפרסונות הבאות, בנפרד ובקצרה, ואז טבלת השוואה מילולית של ההבדלים המרכזיים: '+Object.values(PERSONAS).join('; '):'הפרסונה: '+PERSONAS[S.lab.persona];
+  const t=await ask(`סימולציית קהל. נתחי כיצד ${who} עשויה לפרש את הרצף הבא.\n${a==='aud-all'?'לכל פרסונה: היכן סביר שתישאר או תדלג, מה תסיק על מה שהיא מוכרת, והפעולה הסבירה בסוף.':'עברי פריים אחר פריים: מה היא חושבת, האם סביר שתמשיך או תדלג ולמה, היכן האמון עולה או יורד, מה היא מסיקה על מה שהיוצרת מוכרת, ומה הפעולה הסבירה בסוף. סיימי בשני שינויים שישפרו את הרצף עבור הפרסונה הזו ובמחיר שלהם עבור פרסונה אחרת.'}\nפתחי בשורה שמבהירה שזו סימולציה מקצועית ולא תחזית להתנהגות הקהל האמיתי, וסיימי במה שכדאי למדוד בפועל כדי לבדוק אותה.\n\nהרצף:\n${seqText(s)}`,$('#aud-out'));if(t){S.lab.sim=t;save()}break}
+ case'cta-add':if(S.lab.cta.versions.length<5){S.lab.cta.versions.push('');save();render()}break;
+ case'cta-del':S.lab.cta.versions.splice(+b.dataset.i,1);save();render();break;
+ case'cta-run':{const vs=S.lab.cta.versions.map(v=>v.trim()).filter(Boolean);if(vs.length<2){$('#cta-out').innerHTML='<p class="hint">הזיני לפחות שתי גרסאות.</p>';return}const t=await ask(`מעבדת CTA. הקשר: ${S.lab.cta.ctx||'לא צוין. צייני מה חסר כדי לנתח טוב יותר.'}\nגרסאות:\n${vs.map((v,i)=>(i+1)+'. '+v).join('\n')}\nלכל גרסה: רמת חיכוך (נמוכה, בינונית או גבוהה) עם נימוק, מה היא דורשת מהצופה, יתרון, חיסרון, ולאיזו רמת מוכנות היא מתאימה. אחר כך: איזו גרסה כדאי לבדוק בפועל מול איזו, מה למדוד, ומה יהיה משתנה מתערב בניסוי אורגני. אל תכריזי על מנצחת: ההכרעה בנתונים.`,$('#cta-out'));if(t){S.lab.cta.out=t;save()}break}
+ case'clinic-run':{const ctx=$('#cl-ctx').value.trim(),imgs=uploads.clinic||[];if(!ctx&&!imgs.length){$('#clinic-out').innerHTML='<p class="hint">העלי צילומי מסך או הדביקי את טקסט הרצף.</p>';return}const t=await ask(`קליניקת סטוריז. נתחי את הרצף האמיתי שלה. ${imgs.length?'צורפו '+imgs.length+' צילומי מסך לפי הסדר.':'לא צורפו תמונות. נתחי לפי הטקסט בלבד ואל תניחי דבר על העיצוב.'}\nמה שכתבה על הרצף, המטרה והנתונים:\n${ctx||'לא נכתב. צייני שחסרה המטרה ושבלעדיה ההערכה חלקית.'}\n\nמבנה התשובה: מה הרצף מנסה להשיג בפועל לעומת המטרה המוצהרת, פירוק פריים אחר פריים (מה עובד, מה נקודת היציאה הסבירה), שלוש בעיות לפי סדר חשיבות, ושכתוב מוצע רק לפריים החלש ביותר.\n${RUBRIC}`,$('#clinic-out'),{images:imgs});if(t){S.lab.clinic.unshift({d:today(),ctx,out:t});S.lab.clinic=S.lab.clinic.slice(0,8);logJournal('קליניקה',ctx||'צילומי מסך',t);save()}break}
+ case'clinic-del':S.lab.clinic.splice(+b.dataset.i,1);save();render();break;
+ case'sales-from':S.lab.sales.draft=seqText(curSeq());save();render();break;
+ case'sales-fb':case'sales-improve':{const sl=S.lab.sales;const base=`מעבדת מכירה.\nשירות: ${sl.service||'לא צוין'}\nמחיר: ${sl.price||'לא צוין'}\nקהל ורמת מודעות: ${sl.audience||'לא צוין'}\nהתנגדויות: ${sl.objections||'לא צוין'}\nמטרה: ${sl.goal||'לא צוינה'}\nהטיוטה שלה:\n${sl.draft}`;
+  if(a==='sales-fb'){const t=await ask(base+`\n\nתני משוב על הטיוטה בלי לשכתב אותה. הצביעי על הפריים שבו הרצון נבנה או לא נבנה, על המעבר למכירה, ועל ההתנגדות שלא טופלה. שאלי אותה שתי שאלות שיאלצו אותה לחדד. בדקי במיוחד אם הרצף מוכר תוצאה וביצוע מקצועי או מלמד לעשות לבד.\n${RUBRIC}`,$('#sales-out'));if(t){sl.fb=t;sl.rounds=(sl.rounds||0)+1;logJournal('מעבדת מכירה',sl.draft,t);save();render()}}
+  else{const t=await ask(base+`\n\nהמשוב הקודם שקיבלה:\n${(sl.fb||'').slice(0,3000)}\n\nכתבי גרסה משופרת של הרצף, פריים אחר פריים, ששומרת על הקול ועל העובדות שלה ואינה מוסיפה נתונים או הוכחות שלא סיפקה. במקום שחסר מידע, השאירי סוגריים מרובעים עם מה שעליה להשלים. אחרי הגרסה: שלושת השינויים המרכזיים ולמה, ומה עדיין השערה שצריך לבדוק.`,$('#sales-out'));if(t){sl.improved=t;save()}}break}
+ case'day-posted':{const s=dayState(+b.dataset.d);s.postedAt=s.postedAt?null:Date.now();save();render();break}
+ case'day-updated':{const s=dayState(+b.dataset.d);s.updated24=!s.updated24;save();render();break}
+ case'day-done':{const s=dayState(+b.dataset.d);s.done=!s.done;save();render();break}
+ case'day-fb':{const n=+b.dataset.d,d=DAYS[n-1],s=dayState(n),out=$('#day-out-'+n);if(!(s.text||'').trim()){out.innerHTML='<p class="hint">תארי מה עשית לפני בקשת משוב.</p>';return}const t=await ask(`תוכנית 30 יום, יום ${n}: ${d.title}.\nמטרה: ${d.goal}\nהשערה: ${d.hyp}\nמה שהעלתה או עשתה:\n${s.text}\nנתונים אחרי 24 שעות: ${s.result||'טרם הוזנו. תני הערכת איכות בלבד וצייני שאין עדיין נתונים להשוואה.'}\n\n${RUBRIC}\nסיימי ב"מה לשנות בניסוי הבא" במשפט אחד.`,out);if(t){s.fb=t;logJournal('יום '+n,s.text,t);save()}break}
+ case'wk-send':{const inp=$('#wk-in'),msg=inp.value.trim();if(!msg)return;const w=S.plan.weekly.w1=S.plan.weekly.w1||{chat:[]};const ctxt=DAYS.slice(0,6).map(d=>{const s=dayState(d.d);return`יום ${d.d} (${d.title}): ${s.done?'הושלם':'לא הושלם'}. הגשה: ${(s.text||'אין').slice(0,500)}. נתונים: ${(s.result||'אין').slice(0,400)}.`}).join('\n');
+  const turns=[{role:'user',content:MENTOR+'\n\n'+profileCtx()+`\n\nזו פגישת מנטורינג שבועית בסוף שבוע 1 (מודול 1: הפסיכולוגיה של הצפייה). נהלי אותה כשיחה: שאלה אחת או שתיים בכל תור, אתגרי מסקנות שאינן נתמכות בנתונים, ובתור הרביעי או כשהיא מבקשת סכמי: דפוס אחד שחוזר, הרגל אחד לשנות, חוזקה אחת לפתח, וניסוי אחד לשבוע הבא עם השערה ומדד.\nנתוני השבוע:\n${ctxt}\nיומן ביצועים: ${S.perf.entries.length} רצפים.`},...w.chat,{role:'user',content:msg}];
+  w.chat.push({role:'user',content:msg});save();inp.value='';const box=$('#wk-out');const chatEl=$('#wk-chat');chatEl.insertAdjacentHTML('beforeend',`<div class="ev" style="margin-bottom:8px"><div class="ai-txt">${esc(msg)}</div></div>`);
+  if(!sampleFn)return;const ctl=new AbortController();box.innerHTML='<div class="ai-run"><span>המנטור חושב...</span><button class="btn sm ghost" type="button">עצירה</button></div><div class="ai-txt"></div>';box.querySelector('button').onclick=()=>ctl.abort();const txt=box.lastChild;
+  try{const res=await sampleFn(turns,{cache:false,signal:ctl.signal,onText:({text})=>{txt.textContent=text}});const clean=res.text.replace(/\s*—\s*/g,', ');w.chat.push({role:'assistant',content:clean});if(w.chat.length>16)w.chat=w.chat.slice(-16);save();render()}catch(err){box.innerHTML='<p class="hint">'+esc(errCopy(err))+'</p>'}break}
+ case'pe-add':{const g=id=>$('#pe-'+id).value;const e={id:uid(),date:g('date')||today(),period:g('period'),type:g('type'),goal:g('goal'),service:g('service'),cta:g('cta'),topic:g('topic').trim()};PM.forEach(([k])=>e[k]=num(g(k)));const err=$('#pe-err');if(e.reach1==null){err.textContent='חשיפת הפריים הראשון נדרשת כדי לחשב מדדים.';return}if(e.reachN!=null&&e.reachN>e.reach1*1.5){err.textContent='חשיפת הפריים האחרון גבוהה בהרבה מהראשון. בדקי שלא התחלפו השדות.';return}S.perf.entries.push(e);save();render();break}
+ case'pe-del':S.perf.entries=S.perf.entries.filter(x=>x.id!==b.dataset.id);save();render();break;
+ case'note-add':{const v=$('#nt').value.trim();if(v){S.notes.unshift({id:uid(),d:today(),text:v,src:''});save();render()}break}
+ case'note-del':S.notes=S.notes.filter(n=>n.id!==b.dataset.id);save();render();break;
+ case'patterns':{const j=S.journal.entries.slice(0,14).map(x=>`[${x.d} · ${x.src}]\nהגשה: ${x.text.slice(0,500)}\nמשוב: ${x.fb.slice(0,700)}`).join('\n\n');const t=await ask(`יומן הלמידה שלה. זהי דפוסים על פני ההגשות והמשובים הבאים בלבד. מבנה: דפוסים שחוזרים (עד שלושה, כל אחד עם שתי דוגמאות מהיומן), הרגלים שכדאי לשנות, חוזקות שכדאי לפתח, ושאלה אחת שהיא נמנעת ממנה. אם אין מספיק חומר לדפוס, אמרי זאת ואל תמציאי.\n\n${j}`,$('#pat-out'));if(t){S.journal.patterns=t;save()}break}
+ case'tpl-copy':try{await navigator.clipboard.writeText(TEMPLATES[+b.dataset.i][2]);b.textContent='הועתק'}catch(_){b.textContent='ההעתקה נחסמה. סמני את הטקסט ידנית'}break;
+ case'tpl-lab':curSeq().frames.push({text:TEMPLATES[+b.dataset.i][2],bg:0,kicker:'',stk:'none',stkText:''});save();labTab='sim';go('lab');break;
+ case'exp-show':{const x=$('#exp-box');x.hidden=false;x.value=JSON.stringify(S);x.select();break}
+ case'exp-copy':try{await navigator.clipboard.writeText(JSON.stringify(S));$('#exp-msg').textContent='הגיבוי הועתק ללוח.'}catch(_){$('#exp-msg').textContent='ההעתקה נחסמה. לחצי על "הצגת הגיבוי" והעתיקי ידנית.'}break;
+ case'exp-dl':try{await dl.save({filename:'science-of-stories-'+today()+'.json',data:JSON.stringify(S)});$('#exp-msg').textContent='הקובץ נשלח להורדה.'}catch(_){$('#exp-msg').textContent='ההורדה לא הושלמה. אפשר להעתיק את הגיבוי במקום.'}break;
+ case'imp-run':{const m=$('#imp-msg');try{const o=JSON.parse($('#imp-box').value);if(!o||typeof o!=='object'||!o.diag||!o.lab)throw 0;S=merge(defaults(),o);save();m.textContent='הייבוא הושלם.';setTimeout(()=>go('home'),600)}catch(_){m.textContent='הטקסט אינו גיבוי תקין של הקורס. ודאי שהדבקת את כולו.'}break}
+ case'reset-1':$('#reset-box').innerHTML=' <button class="btn acc" type="button" data-act="reset-2">כן, למחוק הכול</button> <button class="btn ghost" type="button" data-act="reset-0">ביטול</button>';break;
+ case'reset-0':$('#reset-box').innerHTML='';break;
+ case'reset-2':S=defaults();save();go('home');break;
+ }});
+
+render();initCloud();initAI();
+</script>
+</body>
+</html>
