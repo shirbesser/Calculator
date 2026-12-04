@@ -114,6 +114,8 @@ table{border-collapse:collapse;width:100%;font-size:15px} th,td{text-align:start
 .note-i{border-bottom:1px solid var(--line);padding:12px 0}
 .no-ai .needs-ai{display:none} .ai-off{display:none} .no-ai .ai-off{display:block}
 details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--surface)} summary{cursor:pointer;font-weight:600}
+.dm{display:flex;flex-direction:column;gap:8px;margin:12px 0}.dm>div{max-width:80%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;line-height:1.5}.dm .me{align-self:flex-start;background:var(--ink);color:var(--paper)}.dm .her{align-self:flex-end;background:var(--surface);border:1px solid var(--line)}.dm .sys{align-self:center;font-size:13.5px;color:var(--muted);border:1px dashed var(--line)}
+#view{overflow-wrap:anywhere}
 .ftab input,.ftab select{min-width:76px;padding:5px 6px;font-size:14px}.ftab select{min-width:120px}
 .fun{display:grid;grid-template-columns:minmax(120px,210px) minmax(40px,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}.fun .b{display:block;height:14px;border-radius:4px;background:var(--accent)}
 @media (max-width:860px){
@@ -706,6 +708,11 @@ document.addEventListener('click',async e=>{const pl=e.target.closest('[data-pl]
 
 </script>
 <script src="content2.js"></script>
+<script src="content3.js"></script>
+<script src="mech.js"></script>
+<script src="cta.js"></script>
+<script src="labs.js"></script>
 <script src="app2.js"></script>
+<script src="app3.js"></script>
 </body>
 </html>
