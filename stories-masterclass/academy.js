@@ -259,7 +259,7 @@ render=function(){_render6();const r=route();if(searchQ)return;const on=navOf(r)
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ac-"]');if(!b||b.disabled)return;const a=b.dataset.act,D=b.dataset;
  switch(a){
- case'ac-pick':{const k=+D.k,q=RUN.qs[RUN.i];if(q.type==='multi'){const i=RUN.sel.indexOf(k);if(i>=0)RUN.sel.splice(i,1);else RUN.sel.push(k)}else RUN.sel=[k];saveRun();keepY();break}
+ case'ac-pick':{const k=+D.k,q=RUN.qs[RUN.i];if(q.type==='multi'){const i=RUN.sel.indexOf(k);if(i>=0)RUN.sel.splice(i,1);else RUN.sel.push(k)}else RUN.sel=[k];keepY();break}
  case'ac-check':RUN.checked=true;saveRun();keepY();break;
  case'ac-next':{const q=RUN.qs[RUN.i];RUN.ans[RUN.i]={sel:RUN.sel.slice(),ok:isRight(q,RUN.sel)};if(RUN.i===RUN.qs.length-1)finishRun();else{RUN.i++;RUN.sel=[];RUN.checked=false;saveRun()}render();scrollTo(0,0);break}
  case'ac-again':{const o=RUN;startRun({key:o.key,title:o.title,qs:o.kind==='module'?pickExam(o.ref):o.kind==='quick'?(pickQuick()||o.qs):shuf(o.qs),mode:o.mode,kind:o.kind,ref:o.ref,back:o.back,ai:o.ai,fresh:true});break}
