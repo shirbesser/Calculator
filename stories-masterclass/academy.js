@@ -8,7 +8,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mini{font-size:14px;color:var(--muted)} .mbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;font-size:14px;margin-top:6px}
 </style>`);
 
-const _migrate6=migrate;migrate=function(){_migrate6();S.quiz=S.quiz||{};S.mx=S.mx||{};S.qs=S.qs||{};S.games=S.games||{};S.runs=S.runs||{};S.quick=S.quick||[];
+const _migrate6=migrate;migrate=function(){_migrate6();S.il=S.il||{};S.quiz=S.quiz||{};S.mx=S.mx||{};S.qs=S.qs||{};S.games=S.games||{};S.runs=S.runs||{};S.quick=S.quick||[];
  if(!S.projects){S.projects=[{id:uid(),name:'ההשקה של המדריך של גלי, במסגרת הסדרה "מפטרת את עצמי"',desc:'',needs:NEEDS.map(n=>n[0]),links:[],work:{},done:{},plan:'',refl:''}];S.projCur=0}
  S.projects.forEach(p=>{p.needs=p.needs||[];p.links=p.links||[];p.work=p.work||{};p.done=p.done||{};p.tasks=p.tasks||[];p.td=p.td||{kind:'day',title:'',lessons:[]}});if(!(S.projCur>=0&&S.projCur<S.projects.length))S.projCur=0};
 
@@ -127,7 +127,7 @@ function vMExam(n){const m=CUR.find(x=>x.n===n);if(!m)return vCur();const pool=Q
 /* ---------- module summary ---------- */
 function vSum(n){const m=CUR.find(x=>x.n===n);if(!m||n===10)return vCur();
  const items=m.core.filter(isCraft).map(id=>{const t=CRAFT.find(x=>x.id===id);return{id,name:cshort(t),goals:(t.med&&t.med.goals)||[],what:t.take,use:t.when.use||[],not:t.when.not||[],combo:t.when.combo||[]}}).concat(m.base.filter(UPK).map(id=>{const u=UP[id];return{id,name:u.tech.name,goals:[],what:u.tech.what,use:u.use,not:u.not,combo:[],base:true}}));
- const L=items.filter(x=>learned(x.id)),show=L.length?L:items,rest=items.filter(x=>!show.includes(x)),withG=show.filter(x=>x.goals.length),combos=show.flatMap(x=>x.combo.map(c=>({a:x.name,b:c[0],t:c[1]})));
+ const L=items.filter(x=>learned(x.id)),show=L.length?L:items,rest=items.filter(x=>!show.includes(x)),withG=show.filter(x=>x.goals.length),combos=show.flatMap(x=>x.combo.map(c=>{const o=comboL(c[0]);return{a:x.name,b:o?cshort(o):c[0],t:c[1]}}));
  const dot='<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--accent)" role="img" aria-label="כן"></span>';
  return`<div class="stack"><div><div class="eyebrow"><a href="#cur">מודול ${n}</a> · סיכום</div><h1>${m.t}</h1><p class="lede">${L.length?'הטכניקות שסימנת כנלמדו במודול: מה כל אחת עושה, מתי היא מתאימה, מתי לא, ואיך הן משתלבות.':'עוד לא סימנת שיעורים במודול כנלמדו, ולכן מוצגות כאן כל הטכניקות שלו.'}</p></div>
  ${withG.length?`<div class="card"><h3 style="margin-top:0">איזו טכניקה משרתת איזו מטרה</h3><div class="scroll"><table><tr><th>טכניקה</th>${[1,2,3,4].map(g=>`<th style="white-space:normal;min-width:74px">${G4[g].n}</th>`).join('')}</tr>${withG.map(x=>`<tr><td style="white-space:normal;min-width:130px"><a href="#${lRoute(x.id)}">${esc(x.name)}</a></td>${[1,2,3,4].map(g=>`<td style="text-align:center">${x.goals.includes(g)?dot:''}</td>`).join('')}</tr>`).join('')}</table></div><p class="mini">המטרה היא מה שהטכניקה נועדה לשרת לפי השיעור. זו אינה הבטחה לתוצאה.</p></div>`:''}
@@ -254,8 +254,9 @@ const _render6=render;
 render=function(){_render6();const r=route();if(searchQ)return;const on=navOf(r);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+on));
  let h=null;if(r==='home')h=vDash();else if(r==='cur')h=vCur();else if(r==='cur-med')h=vMed();else if(r==='quiz')h=vRun();else if(r.startsWith('exam-'))h=vMExam(+r.slice(5));else if(r.startsWith('sum-'))h=vSum(+r.slice(4));else if(r==='play')h=vPlay();else if(r==='play-order')h=vOrder();else if(r==='play-weak')h=vWeak();else if(r==='play-day')h=vBr('day');else if(r==='play-dm')h=vBr('dm');else if(r==='proj')h=vProj();else if(r==='lib')h=vDeepLib();else if(r==='medmap')h=_vCraftOld();
  else if(r.startsWith('play-')){const k=r.slice(5);if(ARC[k]!==undefined&&startArc(k))return;h=vPlay()}
+ if(h==null){const ih=ilRoute(r);if(ih!=null){$('#view').innerHTML=ih;ilAfter();if(S.last!==r){S.last=r;save()}return}}
  if(h!=null){$('#view').innerHTML=h;if(r!=='home'&&r!=='quiz'&&S.last!==r){S.last=r;save()}}
- if(r.startsWith('lesson-')&&LMAP[r.slice(7)])unifyOld(r.slice(7))};
+ if(r.startsWith('lesson-')&&LMAP[r.slice(7)])unifyOld(r.slice(7));ilFullBar()};
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ac-"]');if(!b||b.disabled)return;const a=b.dataset.act,D=b.dataset;
  switch(a){
@@ -299,4 +300,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  case'ac-brnew':G=null;render();scrollTo(0,0);break;
  }});
 
-render();initCloud();initAI();
+ilInit();render();initCloud();initAI();

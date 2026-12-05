@@ -108,3 +108,7 @@ const NEEDS=[
  ['price','הצגת המחיר',['s3'],['m9l2','m10l1'],['מחיר בתוך סיפור']],
  ['object','טיפול בהתנגדויות',['s5'],['m9l2','mech-belief'],['התנגדות היום, תשובה מחר']],
  ['open','פתיחת מכירה וסגירתה',['s1','v3','s4'],['m11l1'],['פתיחת מכירה וסגירתה: מועד אמיתי ומה שסביבו']]];
+
+/* language edit: rewritten text of foundation lessons is applied over the original objects */
+function RW(o){for(const k in o)if(LMAP[k])Object.assign(LMAP[k],o[k])}
+function RWC(id,o){const t=CRAFT.find(x=>x.id===id);if(t)Object.assign(t,o)}
