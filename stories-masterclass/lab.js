@@ -2,13 +2,13 @@
    Data in labdata.js (LAB). Six mastery levels per skill are computed from evidence:
    1 recognise, 2 understand (quiz questions), 3 apply (practice with a given mechanism), 4 create alone,
    5 improvise (a twist mid-drill), 6 advanced mastery (the combined challenge, not built yet).
-   State: S.lab={n,h:[drill],cur:{len,i,list:[drill]},met:{mechId:date}}. A drill is credited from her own self-check;
+   State: S.tr={n,h:[drill],cur:{len,i,list:[drill]},met:{mechId:date}}. A drill is credited from her own self-check;
    the lab never claims the text would perform. */
 const LABLV=['עוד לא התחלת','זיהוי','הבנה','יישום','יצירה עצמאית','אלתור והסתגלות','שליטה מתקדמת'];
 const LABT={apply:'יישום',create:'יצירה עצמאית',twist:'אלתור'};
 const LABGOAL={curio:['views','reply'],views:['views'],story:['close','views','auth'],bond:['close','reply'],trust:['auth'],desire:['sell'],sell:['sell'],cta:['sell','reply'],dm:['sell','reply']};
 const labOn=()=>typeof LAB!=='undefined'&&LAB.sk;
-const labSt=()=>{const l=S.lab=S.lab||{};l.h=l.h||[];l.met=l.met||{};l.n=l.n||0;return l};
+const labSt=()=>{const l=S.tr=S.tr||{};l.h=l.h||[];l.met=l.met||{};l.n=l.n||0;return l};
 const labSks=()=>SKL.filter(s=>LAB.sk[s.k]);
 const labPass=d=>d.c&&d.c.filter(Boolean).length>=3;
 const labRnd=seed=>{let x=(seed*2654435761)>>>0;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}};
@@ -25,7 +25,7 @@ function labLadder(k){const L=labLevel(k);return`<div class="lb-ladder"><h4>שש
 
 /* ---------- building a session ---------- */
 function labMake(k,forceType){const l=labSt(),R=labRnd(++l.n*7919+17),pick=a=>a[Math.floor(R()*a.length)],D=LAB.sk[k],L=labLevel(k),past=l.h.filter(d=>d.sk===k&&d.done),last=past[past.length-1];
- let type=forceType||(L.lv>=4?'twist':L.lv>=3?'create':'apply');if(!forceType&&last&&!labPass(last))type=last.type;
+ const pc=t=>past.filter(z=>z.type===t&&labPass(z)).length;let type=forceType||(pc('create')>=2?'twist':pc('apply')>=2?'create':'apply');if(!forceType&&last&&!labPass(last))type=last.type;
  const recent=l.h.slice(-10).map(d=>d.biz),bizs=LAB.biz.filter(b=>!recent.includes(b.id)),useMine=R()<.25,goal=pick(LABGOAL[k]||['sell']);
  const seen=past.map(d=>d.mech),fresh=D.mech.filter(m=>!seen.includes(m.id)),m1=last&&!labPass(last)&&type==='apply'?D.mech.find(m=>m.id===last.mech)||pick(D.mech):pick(fresh.length?fresh:D.mech),others=D.mech.filter(m=>m.id!==m1.id),m2=pick(others.filter(m=>!seen.includes(m.id)).length?others.filter(m=>!seen.includes(m.id)):others);
  const d={id:'d'+l.n,sk:k,type,goal,mech:m1.id,d:gToday(),step:0,t:['','']};
@@ -35,7 +35,7 @@ function labMake(k,forceType){const l=labSt(),R=labRnd(++l.n*7919+17),pick=a=>a[
  if(last&&last.c){const miss=last.c.findIndex(x=>!x);if(miss>=0)d.focus=miss}
  return d}
 function labStart(len,only){const l=labSt(),n=only?1:len===5?1:len===15?2:4,sks=labSks().map(s=>({k:s.k,lv:labLevel(s.k).lv,last:Math.max(-1,...l.h.map((d,i)=>d.sk===s.k?i:-1))})).sort((a,b)=>a.lv-b.lv||a.last-b.last);
- const list=[];if(only)list.push(labMake(only));else for(let i=0;i<n;i++){const s=sks[i%sks.length];list.push(labMake(s.k,len===5?'apply':null))}
+ const list=[];if(only)list.push(labMake(only));else for(let i=0;i<n;i++){const s=sks[i%sks.length];list.push(labMake(s.k,len===5?'apply':i===1?'create':i===2?'twist':null))}
  l.cur={len:only?0:len,i:0,list};save()}
 const labD=()=>{const c=labSt().cur;return c&&c.list[c.i]};
 const labMech=id=>{for(const k in LAB.sk){const m=LAB.sk[k].mech.find(z=>z.id===id);if(m)return m}return null};

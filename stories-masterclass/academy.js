@@ -8,7 +8,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mini{font-size:14px;color:var(--muted)} .mbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;font-size:14px;margin-top:6px}
 </style>`);
 
-const _migrate6=migrate;migrate=function(){_migrate6();S.il=S.il||{};S.ml=S.ml||{};S.mlTools=S.mlTools||{};S.lab=S.lab||{};S.quiz=S.quiz||{};S.mx=S.mx||{};S.qs=S.qs||{};S.games=S.games||{};S.runs=S.runs||{};S.quick=S.quick||[];
+const _migrate6=migrate;migrate=function(){_migrate6();S.il=S.il||{};S.ml=S.ml||{};S.mlTools=S.mlTools||{};S.tr=S.tr||{};S.quiz=S.quiz||{};S.mx=S.mx||{};S.qs=S.qs||{};S.games=S.games||{};S.runs=S.runs||{};S.quick=S.quick||[];
  if(!S.projects){S.projects=[{id:uid(),name:'ההשקה של המדריך של גלי, במסגרת הסדרה "מפטרת את עצמי"',desc:'',needs:NEEDS.map(n=>n[0]),links:[],work:{},done:{},plan:'',refl:''}];S.projCur=0}
  S.projects.forEach(p=>{p.needs=p.needs||[];p.links=p.links||[];p.work=p.work||{};p.done=p.done||{};p.tasks=p.tasks||[];p.td=p.td||{kind:'day',title:'',lessons:[]}});if(!(S.projCur>=0&&S.projCur<S.projects.length))S.projCur=0};
 
