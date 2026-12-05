@@ -157,7 +157,7 @@ CRAFT.push({id:'t5',n:1,trk:'cta',prop:'cont',title:'ההחלטה הפתוחה: 
 const g4pills=gs=>gs.map(g=>`<span class="pill">${G4[g].n}</span>`).join(' ');
 const _vcl5=vCraftLesson;vCraftLesson=function(id){let h=_vcl5(id);const t=CRAFT.find(x=>x.id===id);if(!t||!t.med)return h;const p=MED.find(x=>x.id===t.prop),m=t.med;
  h=h.replace(/<div class="eyebrow">.*?<\/div>/,`<div class="eyebrow"><a href="#craft">סטורי כמדיום</a> · ${p?p.n:''}</div>`);
- return h.replace('<section class="step">',`<div class="card key"><h3 style="margin-top:0">למה דווקא סטורי</h3><p>${m.why}</p><p><strong>המטרה שהטכניקה משרתת:</strong> ${g4pills(m.goals)}</p><p>${m.ver}</p><p><strong>מגבלות:</strong> ${m.limits}</p>${p?`<details><summary>המאפיין של המדיום: ${p.n}</summary><div style="margin-top:10px"><p>${p.what}</p><p><strong>ומה בריל:</strong> ${p.reel}</p></div></details>`:''}</div><section class="step">`)};
+ return h.replace('<section class="step">',`<div class="card key"><h3 style="margin-top:0">למה דווקא סטורי</h3><p>${m.why}</p><p><strong>המטרה שהטכניקה משרתת:</strong> ${g4pills(m.goals)}</p>${m.ver?`<p>${m.ver}</p>`:''}<p><strong>מגבלות:</strong> ${m.limits}</p>${p?`<details><summary>המאפיין של המדיום: ${p.n}</summary><div style="margin-top:10px"><p>${p.what}</p><p><strong>ומה בריל:</strong> ${p.reel}</p></div></details>`:''}</div><section class="step">`)};
 
 vCraft=function(){const gf=+S.craftGoal||0,done=CRAFT.filter(t=>cst(t.id).done),free=done.filter(t=>!linkedTask('craft:'+t.id)),g=G4[gf];
  return`<div class="stack"><div><div class="eyebrow">מסלול מעשי</div><h1>סטורי כמדיום</h1><p class="lede">תוכנית הלימודים בנויה מתשעה דברים שסטורי יכול לעשות ופורמטים אחרים אינם יכולים באותה מידה. כל טכניקה משויכת למאפיין שהיא נשענת עליו ולמטרה שהיא משרתת, עם המנגנון והמגבלה שלה.</p></div>
@@ -172,4 +172,3 @@ vCraft=function(){const gf=+S.craftGoal||0,done=CRAFT.filter(t=>cst(t.id).done),
  <div class="card flat"><p class="hint">המנגנונים והמגבלות של הטכניקות המתוכננות הם השערות עבודה, לא תוכן שיעור. הקורס המלא נשאר כספריית ידע והעמקה.</p></div></div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cg-goal"]');if(!b)return;S.craftGoal=+b.dataset.g;save();keepY()});
 
-render();initCloud();initAI();
