@@ -8,7 +8,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mini{font-size:14px;color:var(--muted)} .mbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;font-size:14px;margin-top:6px}
 </style>`);
 
-const _migrate6=migrate;migrate=function(){_migrate6();S.il=S.il||{};S.quiz=S.quiz||{};S.mx=S.mx||{};S.qs=S.qs||{};S.games=S.games||{};S.runs=S.runs||{};S.quick=S.quick||[];
+const _migrate6=migrate;migrate=function(){_migrate6();S.il=S.il||{};S.ml=S.ml||{};S.mlTools=S.mlTools||{};S.lab=S.lab||{};S.quiz=S.quiz||{};S.mx=S.mx||{};S.qs=S.qs||{};S.games=S.games||{};S.runs=S.runs||{};S.quick=S.quick||[];
  if(!S.projects){S.projects=[{id:uid(),name:'ההשקה של המדריך של גלי, במסגרת הסדרה "מפטרת את עצמי"',desc:'',needs:NEEDS.map(n=>n[0]),links:[],work:{},done:{},plan:'',refl:''}];S.projCur=0}
  S.projects.forEach(p=>{p.needs=p.needs||[];p.links=p.links||[];p.work=p.work||{};p.done=p.done||{};p.tasks=p.tasks||[];p.td=p.td||{kind:'day',title:'',lessons:[]}});if(!(S.projCur>=0&&S.projCur<S.projects.length))S.projCur=0};
 
@@ -247,17 +247,18 @@ function vDeepLib(){const c=(h,t,d)=>`<a class="card" href="#${h}" style="text-d
  <h3>כלי עבודה ומעקב</h3><div class="grid">${c('learn','מרכז הניסויים והמשימות','למידה מרוכזת, משימות משולבות, מבחני שילוב, מקרי בוחן והערכת מיומנות.')}${c('performance','יומן הביצועים','רישום רצפים ונתונים, ומדדים ביחס לחשיפה.')}${c('plan','תוכנית 30 יום','תוכנית היישום מהגרסאות הקודמות.')}${c('diagnostic','אבחון אישי','שאלון הפתיחה והפרופיל שנבנה ממנו.')}</div></div>`}
 
 /* ---------- navigation and routing ---------- */
-NAV.splice(0,NAV.length,['home','בית'],['cur','מפת העולמות'],['play','משחקים'],['proj','הקווסט שלי'],['skills','מיומנויות והישגים'],['lib','ספריית העמקה'],['notebook','מחברת ויומן'],['data','נתונים וגיבוי']);
+NAV.splice(0,NAV.length,['home','בית'],['cur','מפת העולמות'],['play','משחקים'],['train','מעבדת האימון'],['proj','הקווסט שלי'],['skills','מיומנויות והישגים'],['lib','ספריית העמקה'],['notebook','מחברת ויומן'],['data','נתונים וגיבוי']);
 const _vCraftOld=vCraft;vCraft=vCur;
 const navOf=r=>r==='home'?'home':r==='cur'||r==='craft'||r.startsWith('cur-')||r.startsWith('craft-')||r.startsWith('lesson-')||r==='quiz'&&(!RUN||RUN.back!=='play')||r.startsWith('exam-')||r.startsWith('sum-')?'cur':r.startsWith('play')||r==='quiz'?'play':r==='proj'?'proj':r==='skills'||r==='more'?'skills':r==='notebook'||r==='data'?r:'lib';
 const _render6=render;
 render=function(){_render6();const r=route();if(searchQ)return;const on=navOf(r);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+on));
- skAfter(r);let h=null;if(r==='home')h=vHome();else if(r==='skills')h=vSkills();else if(r==='more')h=vMore();else if(r==='cur')h=vCur();else if(r==='cur-med')h=vMed();else if(r==='quiz')h=vRun();else if(r.startsWith('exam-'))h=vMExam(+r.slice(5));else if(r.startsWith('sum-'))h=vSum(+r.slice(4));else if(r==='play')h=vPlay();else if(r==='play-order')h=vOrder();else if(r==='play-weak')h=vWeak();else if(r==='play-day')h=vBr('day');else if(r==='play-dm')h=vBr('dm');else if(r==='proj')h=vProj();else if(r==='lib')h=vDeepLib();else if(r==='medmap')h=_vCraftOld();
+ skAfter(r);let h=null;if(r==='home')h=vHome();else if(r==='skills')h=vSkills();else if(r==='more')h=vMore();else if(r==='train'&&typeof vLab==='function')h=vLab();else if(r==='cur')h=vCur();else if(r==='cur-med')h=vMed();else if(r==='quiz')h=vRun();else if(r.startsWith('exam-'))h=vMExam(+r.slice(5));else if(r.startsWith('sum-'))h=vSum(+r.slice(4));else if(r==='play')h=vPlay();else if(r==='play-order')h=vOrder();else if(r==='play-weak')h=vWeak();else if(r==='play-day')h=vBr('day');else if(r==='play-dm')h=vBr('dm');else if(r==='proj')h=vProj();else if(r==='lib')h=vDeepLib();else if(r==='medmap')h=_vCraftOld();
  else if((h=gRoute(r))!=null){}
  else if(r.startsWith('play-')){const k=r.slice(5);if(ARC[k]!==undefined&&startArc(k))return;h=vPlay()}
- if(h==null){const ih=ilRoute(r);if(ih!=null){$('#view').innerHTML=ih;ilAfter();if(S.last!==r){S.last=r;save()}gSync();return}}
+ if(h==null&&typeof mlRoute==='function'){const mh=mlRoute(r);if(mh!=null){$('#view').innerHTML=mh;if(S.last!==r){S.last=r;save()}gSync();return}}
+ if(h==null){const ih=ilRoute(r);if(ih!=null){$('#view').innerHTML=ih;ilAfter();if(typeof mlDeepBar==='function')mlDeepBar();if(S.last!==r){S.last=r;save()}gSync();return}}
  if(h!=null){$('#view').innerHTML=h;if(r!=='home'&&r!=='quiz'&&S.last!==r){S.last=r;save()}}
- if(r.startsWith('lesson-')&&LMAP[r.slice(7)])unifyOld(r.slice(7));ilFullBar();gTick();gSync()};
+ if(r.startsWith('lesson-')&&LMAP[r.slice(7)])unifyOld(r.slice(7));ilFullBar();if(typeof mlDeepBar==='function')mlDeepBar();gTick();gSync()};
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ac-"]');if(!b||b.disabled)return;const a=b.dataset.act,D=b.dataset;
  switch(a){

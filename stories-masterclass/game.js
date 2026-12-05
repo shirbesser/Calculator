@@ -38,6 +38,7 @@ function gSync(quiet){if(typeof FLAT==='undefined')return;const g=gSt(),before=g
  FLAT.forEach(id=>{if(id==='med')return;if(learned(id))gAward('learn:'+id,5);const z=S.quiz&&S.quiz[id],b=z?gBest(z.hist):null;if(b!=null)gAward('quiz:'+id,Math.round(30*b))});
  for(const n in (S.mx||{})){const b=gBest(S.mx[n]);if(b!=null)gAward('mx:'+n,Math.round(80*b))}
  for(const id in IL){const st=(S.il||{})[id];if(!st)continue;ilFlat(IL[id]).forEach(x=>{if(ilActive(x.b)&&(st.done[x.key]||(ilId()===id&&ilComplete(x.b,x.key,st.a[x.key]||{}))))gAward('il:'+id+':'+x.key,x.b.k==='write'?12:5,x.b.k==='write'?skOf(id):null)})}
+ if(typeof ML!=='undefined')for(const id in ML){const st=(S.ml||{})[id];if(!st)continue;ML[id].units.forEach((u,ui)=>u.screens.forEach((x,si)=>{if(!mlPassive(x.k)&&st.done[ui+'_'+si])gAward('ml:'+id+':'+ui+'_'+si,x.k==='write'?12:5,x.k==='write'?skOf(id):null)}))}
  (S.projects||[]).forEach(p=>(p.tasks||[]).forEach(t=>{if(t.done)gAward('task:'+p.id+':'+t.id,20,(t.lessons||[]).map(skOf).find(Boolean))}));
  for(const q in (S.qs||{})){const z=S.qs[q];if(z.w>0&&z.ok)gAward('fix:'+q,3)}
  const now=gXP(),lv=gLvl(now),first=g.seen.xp==null;
