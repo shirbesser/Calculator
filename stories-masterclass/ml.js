@@ -3,11 +3,14 @@
    State: S.ml[id]={u,s,done:{'u_s':1},a:{'u_s':{...}}}, S.mlTools={toolId:date}. */
 const ML={};const MLU={deep:null,v:{}};
 const mlSt=id=>{S.ml=S.ml||{};const st=S.ml[id]=S.ml[id]||{u:null,s:0,done:{},a:{}};st.done=st.done||{};st.a=st.a||{};return st};
-const mlId=()=>{const r=route(),id=r.startsWith('craft-')?r.slice(6):r.startsWith('lesson-')?r.slice(7):null;return id&&ML[id]&&MLU.deep!==id?id:null};
+const mlId=()=>{const r=route(),id=r==='cur-med'?'med':r.startsWith('craft-')?r.slice(6):r.startsWith('lesson-')?r.slice(7):null;return id&&ML[id]&&MLU.deep!==id?id:null};
 const mlPassive=k=>['idea','compare','tool','show','apply','write'].includes(k);
 const mlToday=()=>typeof gToday==='function'?gToday():new Date().toISOString().slice(0,10);
 const mlFit=f=>f==null?'':`<span class="ml-fit f${f}">${['פחות מתאים כאן','אפשרי, ויש לזה מחיר','מתאים כאן'][f]}</span>`;
-function mlTestPass(id,ui){const T=((S.ml||{})[id]||{}).t,a=T&&T[ui]?T[ui].att:[];return!!a.length&&(a[0].s>=2||a.some((z,i)=>i>0&&z.d!==a[0].d&&z.s===3))}
+function mlTestPass(id,ui){const T=((S.ml||{})[id]||{}).t,a=T&&T[ui]?T[ui].att:[];return!!a.length&&a.some((z,i)=>((i===0||z.fresh)&&z.s>=2)||(i>0&&z.d!==a[0].d&&z.s===3))}
+function mlTestSeen(T){const seen={};T.att.forEach(z=>(z.q||[0,1,2]).forEach(i=>{seen[i]=1}));return seen}
+function mlTestDraw(u,T){const seen=mlTestSeen(T),all=u.test.map((q,i)=>i),un=all.filter(i=>!seen[i]),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const fresh=un.length>=3;T.q=fresh?un.slice(0,3):un.concat(sh(all.filter(i=>seen[i]))).slice(0,3);T.fresh=fresh;T.ord=T.q.map(i=>{const o=u.test[i].opts.map((z,k)=>k);return T.att.length?sh(o):o});T.cur=[]}
 function mlTestsOf(k){let pass=0,n=0;for(const id in ML){if(typeof skOf!=='function'||skOf(id)!==k)continue;ML[id].units.forEach((u,ui)=>{if(u.test){n++;if(mlTestPass(id,ui))pass++}})}return{pass,n}}
 function mlRealOf(k){let n=0;for(const id in ML){if(typeof skOf!=='function'||skOf(id)!==k)continue;const st=(S.ml||{})[id];if(st)for(const key in st.a)if(st.a[key]&&st.a[key].real)n++}return n}
 const mlKindDone=(id,kind)=>{const L=ML[id],st=(S.ml||{})[id];if(!L||!st)return 0;let n=0;L.units.forEach((u,ui)=>u.screens.forEach((x,si)=>{if(x.k===kind&&st.done[ui+'_'+si])n++}));return n};
@@ -112,6 +115,7 @@ function vML(id){const L=ML[id],st=mlSt(id);document.body.classList.toggle('ml-o
   return`<article class="ml" id="ml-top">${head}<h1 class="ml-h1">${esc(L.title)}</h1><p class="ml-sub">${L.sub}</p>
   <div class="ml-units">${L.units.map((u,ui)=>{const d=u.screens.filter((x,si)=>st.done[ui+'_'+si]).length,all=d===u.screens.length;return`<button type="button" class="ml-unit${all?' done':ui===nx?' next':''}" data-act="ml-open" data-u="${ui}"><b>${ui+1}</b><span><strong>${esc(u.t)}</strong><em>${u.min} דקות · ${u.screens.length} מסכים${all?' · הושלמה':d?' · '+d+' מתוך '+u.screens.length:''}${u.test?(mlTestPass(id,ui)?' · הודגם במבחן':all?' · עוד לא נבחנת':''):''}</em></span>${all?ico('<path d="M5 12.500l4.500 4.500L19 7"/>',22):ico('<path d="M15 5l-7 7 7 7"/>',22)}</button>`}).join('')}</div>
   ${mlTools().filter(tl=>L.units.some(u=>u.tool.id===tl.id)).length?`<h2 class="sk-h" style="margin-top:22px">הכלים שאספת בשיעור הזה</h2><div class="ml-tools">${L.units.filter(u=>(S.mlTools||{})[u.tool.id]).map(u=>mlToolCard(u.tool)).join('')}</div>`:''}
+  ${nx<0&&typeof FLAT!=='undefined'&&FLAT[FLAT.indexOf(id)+1]&&FLAT.indexOf(id)>=0?`<p style="margin-top:16px"><a class="btn acc" href="#${lRoute(FLAT[FLAT.indexOf(id)+1])}">לשיעור הבא: ${esc(lTitle(FLAT[FLAT.indexOf(id)+1]))}</a></p>`:''}
   <div class="ml-after"><h2 class="sk-h">אחרי היחידות</h2>${typeof quizCard==='function'?quizCard(id):''}
   <details class="ml-deep" style="margin-top:12px"><summary>להעמקה: השיעור המלא, המחקר והמקורות</summary><div><p>כל החומר המקצועי נשמר. היחידות הקצרות הן הדרך ללמוד, וכאן נמצא מה שעומד מאחוריהן.</p><div class="row">${typeof IL!=='undefined'&&IL[id]?`<button type="button" class="btn sm ghost" data-act="ml-deepgo" data-id="${id}" data-m="il">השיעור המורחב, צעד אחר צעד</button>`:''}<button type="button" class="btn sm ghost" data-act="ml-deepgo" data-id="${id}" data-m="full">השיעור הכתוב המלא</button></div>${rows.length?`<div style="margin-top:12px">${rows.map(r=>ev(r[0],r[1],r[2])).join('')}</div>`:''}</div></details>
   <p style="margin-top:14px"><button type="button" class="btn sm ${lrn?'ghost':''}" data-act="il-done" data-id="${id}">${lrn?'השיעור מסומן כנלמד':'לסמן את השיעור כנלמד'}</button></p></div></article>`}
@@ -120,20 +124,20 @@ function vML(id){const L=ML[id],st=mlSt(id);document.body.classList.toggle('ml-o
  return`<article class="ml" id="ml-top"><div class="ml-bar"><button type="button" class="ml-x" data-act="ml-home" aria-label="חזרה לעמוד השיעור">${ico('<path d="M6 6l12 12M18 6L6 18"/>',20)}</button><div class="ml-dots">${u.screens.map((z,i)=>`<i class="${i<si||st.done[ui+'_'+i]?'d':''}${i===si?' c':''}"></i>`).join('')}</div><span>יחידה ${ui+1}</span></div>
  ${mlMentor(x.m)}${x.h?`<h2 class="ml-q">${x.h}</h2>`:''}${x.tag?mlTag(x.tag):''}<div class="ml-scr">${R.h}</div>${!mlPassive(x.k)&&R.done&&x.after?mlMentor(x.after,'after'):''}
  <div class="ml-nav"><button type="button" class="btn ghost" data-act="ml-mv" data-d="-1" ${si?'':'disabled'}>חזרה</button>${last?(u.test&&!mlTestPass(id,ui)?`<button type="button" class="btn acc" data-act="ml-test">למבחן קצר: 3 שאלות</button>`:`<button type="button" class="btn acc" data-act="ml-fin">${ui<L.units.length-1?'ליחידה הבאה':'לסיום השיעור'}</button>`):`<button type="button" class="btn${can?' acc':' ghost'}" data-act="ml-mv" data-d="1">${can?'הלאה':'לדלג בינתיים'}</button>`}</div></article>`}
-function vMLTest(id,L,u,ui,st){st.t=st.t||{};const T=st.t[ui]=st.t[ui]||{att:[],cur:[]},n=u.test.length,qi=st.tq,
- bar=`<div class="ml-bar"><button type="button" class="ml-x" data-act="ml-home" aria-label="חזרה לעמוד השיעור">${ico('<path d="M6 6l12 12M18 6L6 18"/>',20)}</button><div class="ml-dots">${u.test.map((z,i)=>`<i class="${i<qi?'d':i===qi?'c':''}"></i>`).join('')}</div><span>מבחן: ${esc(u.t)}</span></div>`;
- if(qi>=n){const a=T.att[T.att.length-1]||{s:0,a:[]},pass=mlTestPass(id,ui),first=T.att.length===1,same=T.att.length>1&&a.d===T.att[0].d;
-  return`<article class="ml" id="ml-top">${bar}<div class="lb-res ${pass?'ok':''}"><strong>${a.s} מתוך ${n}</strong><span>${pass?'הטכניקה הודגמה במבחן, בתרחישים שלא ראית קודם.':first?'עוד לא הודגמה. צריך לפחות 2 מתוך 3 בניסיון הראשון.':same?'זה היה תרגול חוזר באותו יום, והוא לא נספר.':'עוד לא. בניסיון חוזר צריך 3 מתוך 3, כי את כבר מכירה את השאלות.'}</span></div>
+function vMLTest(id,L,u,ui,st){st.t=st.t||{};const T=st.t[ui]=st.t[ui]||{att:[],cur:[]};if(!T.q||!T.ord){T.q=[0,1,2];T.ord=T.q.map(i=>u.test[i].opts.map((z,k)=>k));T.fresh=!T.att.length}const n=T.q.length,qi=st.tq,
+ bar=`<div class="ml-bar"><button type="button" class="ml-x" data-act="ml-home" aria-label="חזרה לעמוד השיעור">${ico('<path d="M6 6l12 12M18 6L6 18"/>',20)}</button><div class="ml-dots">${T.q.map((z,i)=>`<i class="${i<qi?'d':i===qi?'c':''}"></i>`).join('')}</div><span>מבחן: ${esc(u.t)}</span></div>`;
+ if(qi>=n){const a=T.att[T.att.length-1]||{s:0,a:[]},qs=a.q||[0,1,2],pass=mlTestPass(id,ui),first=T.att.length===1,same=T.att.length>1&&a.d===T.att[0].d,left=u.test.length-Object.keys(mlTestSeen(T)).length,more=left>=3;
+  return`<article class="ml" id="ml-top">${bar}<div class="lb-res ${pass?'ok':''}"><strong>${a.s} מתוך ${n}</strong><span>${pass?'הטכניקה הודגמה במבחן, במצבים שלא ראית קודם.':first||a.fresh?'עוד לא הודגמה. צריך לפחות 2 מתוך 3 בשאלות שלא ראית.':same?'אלה היו שאלות שכבר ראית, באותו יום. זה תרגול, והוא לא נספר.':'עוד לא. בשאלות שכבר ראית צריך 3 מתוך 3.'}</span></div>
   ${mlMentor(pass?'זה מראה שיקול דעת. ביצוע נבנה כשאת מעלה את זה בעצמך.':'תסתכלי על ההסברים של מה שפספסת. שם נמצא הלימוד.')}
-  <div class="ml-sort">${u.test.map((q,i)=>{const c=a.a[i],o=q.opts[c],r=q.opts.find(z=>z.ok);return`<div class="ml-si ${o&&o.ok?'ok':'no'}"><p>${esc(q.q)}</p><span class="ml-sv">${o&&o.ok?'נכון':'בחרת: '+esc(o?o.t:'')}</span><em>${esc(o?o.m:'')}</em>${o&&!o.ok?`<span class="ml-sv">מה שמתאים כאן: ${esc(r.t)}</span><em>${esc(r.m)}</em>`:''}</div>`}).join('')}</div>
-  ${pass?'':`<p class="ml-hint">אפשר להיבחן שוב ממחר. היום אפשר לחזור ליחידה או לעבור על השאלות כתרגול.</p>`}
-  <div class="ml-nav"><button type="button" class="btn ghost" data-act="ml-test">${pass?'לעבור שוב על השאלות':'לנסות שוב כתרגול'}</button><button type="button" class="btn acc" data-act="ml-fin">${ui<L.units.length-1?'ליחידה הבאה':'לסיום השיעור'}</button></div></article>`}
- const q=u.test[qi],c=T.cur[qi],ans=c!=null,look=ans?(MLU.tx!=null?MLU.tx:c):null,o=look!=null?q.opts[look]:null;
- return`<article class="ml" id="ml-top">${bar}${qi===0&&!ans?mlMentor('שלושה מצבים חדשים. התשובה הראשונה שלך היא זאת שנספרת.'):''}<div class="lb-scen"><span class="lb-tag">תרחיש בדוי · שאלה ${qi+1} מתוך ${n}</span><p>${esc(q.scen)}</p></div><h2 class="ml-q">${esc(q.q)}</h2>
- <div class="ml-opts">${q.opts.map((z,i)=>`<button type="button" class="ml-opt${ans&&z.ok?' right':''}${ans&&c===i&&!z.ok?' wrong':''}${look===i?' on':''}" data-act="ml-ans" data-i="${i}">${esc(z.t)}</button>`).join('')}</div>
+  <div class="ml-sort">${qs.map((qx,i)=>{const q=u.test[qx];if(!q)return'';const c=a.a[i],o=q.opts[c],r=q.opts.find(z=>z.ok);return`<div class="ml-si ${o&&o.ok?'ok':'no'}"><p>${esc(q.q)}</p><span class="ml-sv">${o&&o.ok?'נכון':'בחרת: '+esc(o?o.t:'')}</span><em>${esc(o?o.m:'')}</em>${o&&!o.ok?`<span class="ml-sv">מה שמתאים כאן: ${esc(r.t)}</span><em>${esc(r.m)}</em>`:''}</div>`}).join('')}</div>
+  ${pass?'':`<p class="ml-hint">${more?'בניסיון הבא מחכות לך שאלות חדשות, על מצבים אחרים.':'ראית כבר את כל השאלות. אפשר להיבחן שוב ממחר, והיום לחזור ליחידה או לתרגל.'}</p>`}
+  <div class="ml-nav"><button type="button" class="btn ghost" data-act="ml-test">${more?'להיבחן שוב, בשאלות חדשות':pass?'לעבור שוב על השאלות':'לנסות שוב כתרגול'}</button><button type="button" class="btn acc" data-act="ml-fin">${ui<L.units.length-1?'ליחידה הבאה':'לסיום השיעור'}</button></div></article>`}
+ const q=u.test[T.q[qi]],ord=T.ord[qi],c=T.cur[qi],ans=c!=null,look=ans?(MLU.tx!=null?MLU.tx:c):null,o=look!=null?q.opts[look]:null;
+ return`<article class="ml" id="ml-top">${bar}${qi===0&&!ans?mlMentor(T.att.length&&T.fresh?'שלושה מצבים חדשים, לא אלה שראית. התשובה הראשונה נספרת.':'שלושה מצבים חדשים. התשובה הראשונה שלך היא זאת שנספרת.'):''}<div class="lb-scen"><span class="lb-tag">תרחיש בדוי · שאלה ${qi+1} מתוך ${n}</span><p>${esc(q.scen)}</p></div><h2 class="ml-q">${esc(q.q)}</h2>
+ <div class="ml-opts">${ord.map(i=>{const z=q.opts[i];return`<button type="button" class="ml-opt${ans&&z.ok?' right':''}${ans&&c===i&&!z.ok?' wrong':''}${look===i?' on':''}" data-act="ml-ans" data-i="${i}">${esc(z.t)}</button>`}).join('')}</div>
  ${ans?`<div class="ml-note ${o.ok?'ok':''}"><span>${o.ok?'זאת התשובה שמתאימה כאן':look===c?'מה הבעיה בבחירה הזאת':'למה לא זאת'}</span><p>${esc(o.m)}</p></div><p class="ml-hint">אפשר להקיש על כל אפשרות כדי לראות את ההסבר שלה.</p>`:''}
  <div class="ml-nav"><button type="button" class="btn ${ans?'acc':'ghost'}" data-act="ml-tnext" ${ans?'':'disabled'}>${qi<n-1?'לשאלה הבאה':'לתוצאה'}</button></div></article>`}
-function mlRoute(r){const id=r.startsWith('craft-')?r.slice(6):r.startsWith('lesson-')?r.slice(7):null;if(MLU.deep&&MLU.deep!==id){MLU.deep=null;ILU.full=null}if(id&&ML[id]&&MLU.deep!==id)return vML(id);document.body.classList.remove('ml-on');return null}
+function mlRoute(r){const id=r==='cur-med'?'med':r.startsWith('craft-')?r.slice(6):r.startsWith('lesson-')?r.slice(7):null;if(MLU.deep&&MLU.deep!==id){MLU.deep=null;ILU.full=null}if(id&&ML[id]&&MLU.deep!==id)return vML(id);document.body.classList.remove('ml-on');return null}
 function mlDeepBar(){const id=MLU.deep,v=$('#view');if(!id||!v||v.querySelector('.ml-back'))return;v.insertAdjacentHTML('afterbegin','<p class="ml-back"><button class="btn sm acc" type="button" data-act="ml-undeep">חזרה לשיעור הקצר</button> <span class="mini">זו שכבת ההעמקה של השיעור.</span></p>')}
 function mlRe(top){const id=mlId();if(!id)return;const y=scrollY;$('#view').innerHTML=vML(id);if(top)scrollTo(0,0);else scrollTo(0,y);if(typeof gSync==='function')gSync(mlSt(id).u!=null)}
 function mlMark(id){const st=mlSt(id);if(st.u==null||st.tq!=null)return;const u=ML[id].units[st.u],x=u.screens[st.s],k=st.u+'_'+st.s;if(x&&mlDone(x,st.a[k]||{})&&!st.done[k])st.done[k]=1}
@@ -145,7 +149,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  case'ml-open':st.u=+D.u;st.tq=null;{const u=L.units[st.u],f=u.screens.findIndex((x,si)=>!st.done[st.u+'_'+si]);st.s=f<0?0:f}top=true;break;
  case'ml-home':st.u=null;st.tq=null;top=true;break;
  case'ml-mv':st.s=Math.max(0,Math.min(L.units[st.u].screens.length-1,st.s+ +D.d));top=true;break;
- case'ml-fin':{st.tq=null;const nx=st.u+1;if(nx<L.units.length){st.u=nx;st.s=0}else st.u=null;top=true;break}
+ case'ml-fin':{st.tq=null;const nx=st.u+1;if(nx<L.units.length){st.u=nx;st.s=0}else{st.u=null;if(L.units.every((u,ui)=>u.screens.every((x,si)=>st.done[ui+'_'+si]))){const c=isCore(id)?cst(id):lessonState(id);if(!c.done)c.done=true}}top=true;break}
  case'ml-v':{const v=MLU.v[D.vk]=MLU.v[D.vk]||{i:0};v.i=Math.max(0,Math.min(+D.n-1,v.i+ +D.d));break}
  case'ml-set':A[D.f]=/^-?\d+$/.test(D.val)?+D.val:D.val;break;
  case'ml-del':delete A[D.f];if(D.f==='path')delete A.end;break;
@@ -165,9 +169,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  case'ml-chk':{const x=L.units[st.u].screens[st.s];A.o=A.o||x.start.slice();A.chk=(A.chk||0)+1;A.dirty=0;A.sel=null;break}
  case'ml-sol':{const x=L.units[st.u].screens[st.s];A.o=x.frames.map((f,i)=>i);A.shown=1;A.dirty=0;A.sel=null;break}
  case'ml-real':if(A.real)delete A.real;else A.real=mlToday();break;
- case'ml-test':{st.t=st.t||{};const T=st.t[st.u]=st.t[st.u]||{att:[],cur:[]};T.cur=[];st.tq=0;MLU.tx=null;top=true;break}
+ case'ml-test':{st.t=st.t||{};const T=st.t[st.u]=st.t[st.u]||{att:[],cur:[]};mlTestDraw(L.units[st.u],T);st.tq=0;MLU.tx=null;top=true;break}
  case'ml-ans':{const T=st.t[st.u];if(T.cur[st.tq]==null){T.cur[st.tq]=+D.i;MLU.tx=null}else MLU.tx=+D.i;break}
- case'ml-tnext':{const u=L.units[st.u],T=st.t[st.u];st.tq++;MLU.tx=null;if(st.tq>=u.test.length)T.att.push({d:mlToday(),a:T.cur.slice(),s:u.test.filter((q,i)=>q.opts[T.cur[i]]&&q.opts[T.cur[i]].ok).length});top=true;break}
+ case'ml-tnext':{const u=L.units[st.u],T=st.t[st.u];st.tq++;MLU.tx=null;if(st.tq>=T.q.length)T.att.push({d:mlToday(),a:T.cur.slice(),q:T.q.slice(),fresh:!!T.fresh,s:T.q.filter((qx,i)=>{const o=u.test[qx].opts[T.cur[i]];return o&&o.ok}).length});top=true;break}
  default:return}
  mlMark(id);save();mlRe(top)});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.mlw)return;const id=mlId();if(!id)return;const st=mlSt(id),A=st.a[t.dataset.mlw]=st.a[t.dataset.mlw]||{};A.t=t.value;A.touched=1;delete A.chip;const el=$('#ml-live');if(el)el.textContent=t.value||t.placeholder||'';mlMark(id);save();const nx=$('.ml-nav [data-d="1"]');if(nx&&mlDone(ML[id].units[st.u].screens[st.s],A)){nx.classList.add('acc');nx.classList.remove('ghost');nx.textContent='הלאה';$$('.ml-scr .row .btn').forEach(b=>b.disabled=false)}});
